@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { SITE_URL } from "@/lib/site-url";
 import { Pacifico, Fredoka, Nunito_Sans, Bangers, Permanent_Marker } from "next/font/google";
 import Script from "next/script";
 import { connection } from "next/server";
@@ -49,6 +50,7 @@ const permanentMarker = Permanent_Marker({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: "Soady Poppers Soda Pop Shop — Dirty Sodas, Lemonade & Kettle Corn | Fairview, MI",
   // Short brand name browsers use for home-screen shortcuts / new-tab tiles —
   // without these, Chrome/Safari fall back to the "| Fairview, MI" title suffix.
@@ -56,6 +58,7 @@ export const metadata: Metadata = {
   appleWebApp: { title: "Soady Poppers" },
   description:
     "Soady Poppers is a family-run soda pop shop in Fairview, Michigan — hand-crafted dirty sodas, fresh-squeezed lemonade, energy refreshers and Big Poppa's gourmet kettle corn. Made fresh at the counter — come on in!",
+  openGraph: { siteName: "Soady Poppers", type: "website" },
   formatDetection: { email: false, address: false, telephone: false },
 };
 
