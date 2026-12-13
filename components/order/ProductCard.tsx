@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useState } from "react";
 import type { Product } from "@/lib/catalog";
 import { useCart } from "./CartProvider";
@@ -103,17 +104,22 @@ export default function ProductCard({
     >
       <div className="relative">
         {product.imageUrl ? (
-          // eslint-disable-next-line @next/next/no-img-element -- remote CDN, avoids next/image remote config
-          <img
-            src={product.imageUrl}
-            alt={product.name}
-            // Contain (never crop) on the same branded gradient as the placeholder,
-            // so any photo — portrait or landscape — shows in full.
-            className="h-48 w-full object-contain p-2"
+          // Contain (never crop) on the same branded gradient as the placeholder,
+          // so any photo — portrait or landscape — shows in full; resized for the card.
+          <div
+            className="relative h-48 w-full"
             style={{
               background: "linear-gradient(135deg, var(--pink-soft), var(--lemon-soft))",
             }}
-          />
+          >
+            <Image
+              src={product.imageUrl}
+              alt={product.name}
+              fill
+              sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+              className="object-contain p-2"
+            />
+          </div>
         ) : (
           <Placeholder />
         )}

@@ -320,14 +320,6 @@ h1, h2, h3, h4, h5, h6 {
   background-size: 24px 24px;
 }
 
-/* Gentle float for the mascot doodle + decorative bits */
-@keyframes floaty {
-  0%, 100% { transform: translateY(0) rotate(0deg); }
-  50% { transform: translateY(-8px) rotate(3deg); }
-}
-.floaty { animation: floaty 5s ease-in-out infinite; }
-.floaty-slow { animation: floaty 7.5s ease-in-out infinite; }
-
 /* A slow twinkle for the sparkle accents */
 @keyframes twinkle {
   0%, 100% { opacity: 0.35; transform: scale(0.85); }
@@ -349,7 +341,7 @@ h1, h2, h3, h4, h5, h6 {
 .stagger-5 { animation-delay: 0.5s; }
 
 @media (prefers-reduced-motion: reduce) {
-  .fade-in-up, .floaty, .floaty-slow, .twinkle { animation: none; opacity: 1; }
+  .fade-in-up, .twinkle { animation: none; opacity: 1; }
 }
 
 /* ============================================================================

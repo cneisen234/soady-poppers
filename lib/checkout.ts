@@ -5,7 +5,7 @@
 // Money is never trusted from the client: totals are recomputed here from DB
 // prices + the shop's tax/fee settings.
 
-import { eq, inArray, sql } from "drizzle-orm";
+import { and, eq, gte, inArray, sql } from "drizzle-orm";
 import { square, locationId } from "@/lib/square";
 import { db } from "@/lib/db";
 import {
@@ -574,15 +574,54 @@ export async function placeOrder(
   );
   if (totals.totalCents <= 0) throw new Error("Order total is invalid.");
 
+  // Tracked stock is held before the card is charged, only while enough is left, so two people buying the last one
+  // at the same moment can't both be charged for it. Given back if the charge doesn't go through.
+  const held = new Map<string, { qty: number; name: string; variations: string[] }>();
+  for (const it of items) {
+    if (!it.track) continue;
+    const h = held.get(it.productId) ?? { qty: 0, name: it.productName, variations: [] };
+    h.qty += it.qty;
+    h.variations.push(it.variationId);
+    held.set(it.productId, h);
+  }
+  if (held.size) {
+    const short = await db
+      .transaction(async (tx) => {
+        for (const [pid, h] of held) {
+          const [ok] = await tx
+            .update(products)
+            .set({ stock: sql`${products.stock} - ${h.qty}`, updatedAt: new Date() })
+            .where(and(eq(products.id, pid), gte(products.stock, h.qty)))
+            .returning({ id: products.id });
+          if (!ok) throw new SoldOutError([`${h.name} is sold out.`], h.variations);
+        }
+        return null;
+      })
+      .catch((err) => {
+        if (err instanceof SoldOutError) return err;
+        throw err;
+      });
+    if (short) throw short;
+  }
+  const giveBack = () =>
+    db.transaction(async (tx) => {
+      for (const [pid, h] of held) await tx.update(products).set({ stock: sql`${products.stock} + ${h.qty}`, updatedAt: new Date() }).where(eq(products.id, pid));
+    });
+
   // Charge — Square Payments only (amount computed by us).
-  const payment = await square().payments.create({
-    idempotencyKey: crypto.randomUUID(),
-    sourceId,
-    amountMoney: { amount: BigInt(totals.totalCents), currency: "USD" as const },
-    locationId: locationId(),
-    autocomplete: true,
-    note: `Soady Poppers online order (${fulfillment.method})`,
-  });
+  const payment = await square()
+    .payments.create({
+      idempotencyKey: crypto.randomUUID(),
+      sourceId,
+      amountMoney: { amount: BigInt(totals.totalCents), currency: "USD" as const },
+      locationId: locationId(),
+      autocomplete: true,
+      note: `Soady Poppers online order (${fulfillment.method})`,
+    })
+    .catch(async (err) => {
+      if (held.size) await giveBack().catch((e) => console.error("[checkout] Couldn't give back held stock:", e));
+      throw err;
+    });
   const sqPaymentId = payment.payment?.id;
   const paid = payment.payment?.status === "COMPLETED";
 
@@ -634,17 +673,7 @@ export async function placeOrder(
       amountCents: totals.totalCents,
     });
 
-    // Decrement stock for tracked products (clamped at 0).
-    const decByProduct = new Map<string, number>();
-    for (const it of items) {
-      if (it.track) decByProduct.set(it.productId, (decByProduct.get(it.productId) ?? 0) + it.qty);
-    }
-    for (const [pid, qty] of decByProduct) {
-      await tx
-        .update(products)
-        .set({ stock: sql`GREATEST(${products.stock} - ${qty}, 0)`, updatedAt: new Date() })
-        .where(eq(products.id, pid));
-    }
+    // Tracked stock was already taken off before the charge (above).
     return o.id;
   });
 

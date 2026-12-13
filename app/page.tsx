@@ -115,8 +115,8 @@ export default async function Home() {
                     className="w-full h-auto object-cover"
                   />
                 </div>
-                {/* floating mascot badge */}
-                <div className="absolute -top-6 -right-4 w-24 h-24 rounded-full overflow-hidden border-2 border-[var(--charcoal)] floaty" style={{ boxShadow: '3px 3px 0 var(--charcoal)' }}>
+                {/* mascot badge */}
+                <div className="absolute -top-6 -right-4 w-24 h-24 rounded-full overflow-hidden border-2 border-[var(--charcoal)]" style={{ boxShadow: '3px 3px 0 var(--charcoal)' }}>
                   <Image src="/soady-poppers-logo.webp" alt="Soady Poppers mascot" width={200} height={200} className="w-full h-full object-cover" />
                 </div>
                 {/* Live open/closed sign — upper-left corner of the photo */}
