@@ -3,9 +3,10 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { shop } from '@/lib/shop';
 import OpenStatus from './OpenStatus';
+import { useDialog } from './use-dialog';
 import type { WeekHours } from '@/lib/status';
 
 export type NavLink = { href: string; label: string };
@@ -26,13 +27,9 @@ export default function Navigation({ hours, links }: { hours?: WeekHours; links:
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  // Lock body scroll while the full-screen menu is open
-  useEffect(() => {
-    document.body.style.overflow = isOpen ? 'hidden' : '';
-    return () => {
-      document.body.style.overflow = '';
-    };
-  }, [isOpen]);
+  // Full-screen menu: focus trap, Escape to close, focus return, body-scroll lock.
+  const overlayRef = useRef<HTMLDivElement>(null);
+  useDialog(isOpen, () => setIsOpen(false), overlayRef);
 
   return (
     <>
@@ -58,7 +55,7 @@ export default function Navigation({ hours, links }: { hours?: WeekHours; links:
                 alt="Soady Poppers Soda Pop Shop"
                 width={200}
                 height={200}
-                priority
+                loading="eager"
                 className="h-11 w-11 rounded-full object-cover border-2 border-[var(--charcoal)] shrink-0 transition-transform group-hover:-rotate-6 group-hover:scale-105"
               />
               <span className="leading-none">
@@ -81,7 +78,7 @@ export default function Navigation({ hours, links }: { hours?: WeekHours; links:
                     <Link
                       href={l.href}
                       className="relative px-4 py-2 text-sm font-semibold transition-colors hover:opacity-70"
-                      style={{ color: active ? 'var(--magenta)' : 'var(--charcoal)' }}
+                      style={{ color: active ? 'var(--magenta-deep)' : 'var(--charcoal)' }}
                     >
                       {l.label}
                       <span
@@ -149,7 +146,9 @@ export default function Navigation({ hours, links }: { hours?: WeekHours; links:
 
       {/* Full-screen mobile overlay */}
       <div
-        className={`md:hidden fixed inset-0 z-40 transition-all duration-300 ${
+        ref={overlayRef}
+        inert={!isOpen || undefined}
+        className={`nav-overlay md:hidden fixed inset-0 z-40 transition-all duration-300 ${
           isOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
         }`}
         style={{ backgroundColor: 'var(--teal-deep)' }}

@@ -87,7 +87,7 @@ export default function BigPoppasPage() {
                   alt="Big Poppa's Kettle Corn neon graffiti logo"
                   width={500}
                   height={500}
-                  priority
+                  loading="eager"
                   className="w-64 h-64 md:w-[24rem] md:h-[24rem] object-contain rounded-full"
                   style={{ filter: 'drop-shadow(0 0 34px rgba(47,227,240,0.35))' }}
                 />

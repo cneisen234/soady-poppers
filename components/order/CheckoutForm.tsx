@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { RecaptchaNote } from "@/components/RecaptchaNote";
 import Link from "next/link";
 import { useCart } from "./CartProvider";
+import { useDialog } from "../use-dialog";
 import { formatCents } from "@/lib/money";
 import { availableMethods, type FulfillmentMethod } from "@/lib/fulfillment";
 import { deliveryOpenNow, deliveryWindowToday, type WeekHours } from "@/lib/status";
@@ -61,6 +62,35 @@ function getRecaptchaToken(): Promise<string | undefined> {
         .catch(() => resolve(undefined)),
     );
   });
+}
+
+// Visible, programmatically-associated field label (matches the coupon field).
+function FieldLabel({ htmlFor, children }: { htmlFor: string; children: React.ReactNode }) {
+  return (
+    <label
+      htmlFor={htmlFor}
+      className="block text-sm mb-1.5"
+      style={{ color: "var(--ash)", fontFamily: "var(--font-fredoka)" }}
+    >
+      {typeof children === "string" && children.endsWith(" *") ? (
+        <>
+          {children.slice(0, -2)} <span aria-hidden="true">*</span>
+        </>
+      ) : (
+        children
+      )}
+    </label>
+  );
+}
+
+// An error shown under its field, tied to it with aria-describedby.
+function FieldError({ id, msg }: { id: string; msg?: string }) {
+  if (!msg) return null;
+  return (
+    <p id={`${id}-err`} className="mt-1.5 text-sm font-semibold" style={{ color: "var(--magenta-ink)" }}>
+      {msg}
+    </p>
+  );
 }
 
 const METHOD_LABEL: Record<FulfillmentMethod, string> = {
@@ -212,6 +242,19 @@ export default function CheckoutForm({
   const totals = lines.length > 0 ? quote : null;
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // Field problems, by input id: each shows under its field, and Pay moves focus to the first.
+  const [fieldErrs, setFieldErrs] = useState<Record<string, string>>({});
+  const fieldProps = (id: string) => ({
+    "aria-invalid": fieldErrs[id] ? true : undefined,
+    "aria-describedby": fieldErrs[id] ? `${id}-err` : undefined,
+  });
+  const clearErr = (id: string) =>
+    setFieldErrs((e) => {
+      if (!e[id]) return e;
+      const next = { ...e };
+      delete next[id];
+      return next;
+    });
   const [placed, setPlaced] = useState<{
     orderId: string;
     totalCents: number;
@@ -322,18 +365,27 @@ export default function CheckoutForm({
     if (placed) window.scrollTo({ top: 0, behavior: "auto" });
   }, [placed]);
 
+  // Focus trap, Escape to close + focus return for the paused / sold-out modals.
+  const pausedRef = useRef<HTMLDivElement>(null);
+  const soldOutRef = useRef<HTMLDivElement>(null);
+  useDialog(!!paused, dismissPaused, pausedRef);
+  useDialog(!!(soldOut && soldOut.length), dismissSoldOut, soldOutRef);
+
   async function handlePay() {
     setError(null);
-    if (!name.trim()) {
-      setError("Please enter your name.");
-      return;
+    const errs: Record<string, string> = {};
+    if (!name.trim()) errs["co-name"] = "Please enter your name.";
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()))
+      errs["co-email"] = "Please enter a valid email so we can send order updates.";
+    if (method === "delivery") {
+      if (!addr.line1.trim()) errs["co-line1"] = "Please enter your street address.";
+      if (!addr.city.trim()) errs["co-city"] = "Please choose your city.";
+      if (!addr.zip.trim()) errs["co-zip"] = "Please choose your ZIP.";
     }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
-      setError("Please enter a valid email so we can send order updates.");
-      return;
-    }
-    if (method === "delivery" && (!addr.line1.trim() || !addr.city.trim() || !addr.state.trim() || !addr.zip.trim())) {
-      setError("Please enter your full delivery address.");
+    setFieldErrs(errs);
+    const firstBad = Object.keys(errs)[0];
+    if (firstBad) {
+      document.getElementById(firstBad)?.focus();
       return;
     }
     if (!cardRef.current) {
@@ -479,6 +531,7 @@ export default function CheckoutForm({
       {/* Paused modal — nothing was charged; dismissing clears the cart. */}
       {paused && (
         <div
+          ref={pausedRef}
           role="dialog"
           aria-modal="true"
           aria-label="Ordering paused"
@@ -512,6 +565,7 @@ export default function CheckoutForm({
       {/* Sold-out modal — nothing was charged; dismissing removes the items. */}
       {soldOut && soldOutItems.length > 0 && (
         <div
+          ref={soldOutRef}
           role="dialog"
           aria-modal="true"
           aria-label="Item sold out"
@@ -559,7 +613,7 @@ export default function CheckoutForm({
 
         {/* Fulfillment method selector */}
         {methods.length > 1 && (
-          <div className="flex gap-2 mb-6">
+          <div className="flex gap-2 mb-6" role="group" aria-label="Pickup or delivery">
             {methods.map((m) => {
               const active = method === m;
               // Delivery is greyed out outside today's delivery hours, while closed, or when it's switched off.
@@ -569,6 +623,7 @@ export default function CheckoutForm({
                   key={m}
                   type="button"
                   onClick={() => setMethod(m)}
+                  aria-pressed={active}
                   disabled={disabled}
                   aria-label={disabled ? `Local delivery unavailable: ${deliveryNote}` : undefined}
                   title={disabled ? deliveryNote : undefined}
@@ -586,7 +641,7 @@ export default function CheckoutForm({
                     color: disabled
                       ? "var(--ash)"
                       : active
-                        ? "var(--magenta-deep)"
+                        ? "var(--magenta-ink)"
                         : "var(--charcoal)",
                     boxShadow: !disabled && active ? "2px 2px 0 var(--charcoal)" : "none",
                     cursor: disabled ? "not-allowed" : "pointer",
@@ -605,7 +660,7 @@ export default function CheckoutForm({
             className="mb-6 rounded-lg px-3 py-2 text-sm"
             style={{ backgroundColor: "var(--teal-soft)", color: "var(--teal-deep)" }}
           >
-            🚚{" "}
+            <span aria-hidden="true">🚚</span>{" "}
             {deliveryWindow ? (
               <>
                 Local delivery is available <strong>{deliveryWindow}</strong> while we&rsquo;re open.
@@ -624,7 +679,7 @@ export default function CheckoutForm({
             className="mb-3 rounded-lg px-3 py-2 text-sm"
             style={{ backgroundColor: "var(--teal-soft)", color: "var(--teal-deep)" }}
           >
-            🚚{" "}
+            <span aria-hidden="true">🚚</span>{" "}
             {deliveryWindow ? (
               <>
                 Local delivery is available <strong>{deliveryWindow}</strong> while we&rsquo;re open.
@@ -635,118 +690,162 @@ export default function CheckoutForm({
           </p>
         )}
         <div className="space-y-3">
-          <input
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            placeholder="Full name *"
-            aria-label="Full name"
-            className="w-full rounded-xl px-4 py-2.5 outline-none"
-            style={inputStyle}
-          />
-          <input
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            type="email"
-            required
-            placeholder="Email (for receipt & order updates) *"
-            aria-label="Email"
-            className="w-full rounded-xl px-4 py-2.5 outline-none"
-            style={inputStyle}
-          />
-          <input
-            value={phone}
-            onChange={(e) => setPhone(e.target.value)}
-            type="tel"
-            placeholder={method === "delivery" ? "Phone *" : "Phone"}
-            aria-label="Phone"
-            className="w-full rounded-xl px-4 py-2.5 outline-none"
-            style={inputStyle}
-          />
+          <div>
+            <FieldLabel htmlFor="co-name">Full name *</FieldLabel>
+            <input
+              id="co-name"
+              {...fieldProps("co-name")}
+              aria-required="true"
+              value={name}
+              onChange={(e) => { clearErr("co-name"); setName(e.target.value); }}
+              autoComplete="name"
+              className="w-full rounded-xl px-4 py-2.5 outline-none"
+              style={inputStyle}
+            />
+            <FieldError id="co-name" msg={fieldErrs["co-name"]} />
+          </div>
+          <div>
+            <FieldLabel htmlFor="co-email">Email (for receipt &amp; order updates) *</FieldLabel>
+            <input
+              id="co-email"
+              {...fieldProps("co-email")}
+              aria-required="true"
+              value={email}
+              onChange={(e) => { clearErr("co-email"); setEmail(e.target.value); }}
+              type="email"
+              required
+              autoComplete="email"
+              className="w-full rounded-xl px-4 py-2.5 outline-none"
+              style={inputStyle}
+            />
+            <FieldError id="co-email" msg={fieldErrs["co-email"]} />
+          </div>
+          <div>
+            <FieldLabel htmlFor="co-phone">{method === "delivery" ? "Phone *" : "Phone"}</FieldLabel>
+            <input
+              id="co-phone"
+              aria-required={method === "delivery" || undefined}
+              value={phone}
+              onChange={(e) => setPhone(e.target.value)}
+              type="tel"
+              autoComplete="tel"
+              className="w-full rounded-xl px-4 py-2.5 outline-none"
+              style={inputStyle}
+            />
+          </div>
 
           {/* Delivery address */}
           {method === "delivery" && (
             <>
-              <input
-                value={addr.line1}
-                onChange={(e) => setAddr({ ...addr, line1: e.target.value })}
-                placeholder="Street address *"
-                aria-label="Street address"
-                className="w-full rounded-xl px-4 py-2.5 outline-none"
-                style={inputStyle}
-              />
-              <input
-                value={addr.line2}
-                onChange={(e) => setAddr({ ...addr, line2: e.target.value })}
-                placeholder="Apt / unit (optional)"
-                aria-label="Apartment or unit"
-                className="w-full rounded-xl px-4 py-2.5 outline-none"
-                style={inputStyle}
-              />
-              <div className="relative">
-                <select
-                  value={addr.city}
-                  onChange={(e) => setAddr({ ...addr, city: e.target.value })}
-                  aria-label="City"
-                  className="appearance-none w-full rounded-xl pl-4 pr-9 py-2.5 outline-none cursor-pointer"
-                  style={{ ...inputStyle, color: addr.city ? "var(--charcoal)" : "var(--stone)" }}
-                >
-                  <option value="">City *</option>
-                  {DELIVERY_CITIES.map((c) => (
-                    <option key={c} value={c} style={{ color: "var(--charcoal)" }}>
-                      {c}
-                    </option>
-                  ))}
-                </select>
-                <SelectChevron />
+              <div>
+                <FieldLabel htmlFor="co-line1">Street address *</FieldLabel>
+                <input
+                  id="co-line1"
+                  {...fieldProps("co-line1")}
+                  aria-required="true"
+                  value={addr.line1}
+                  onChange={(e) => { clearErr("co-line1"); setAddr({ ...addr, line1: e.target.value }); }}
+                  autoComplete="address-line1"
+                  className="w-full rounded-xl px-4 py-2.5 outline-none"
+                  style={inputStyle}
+                />
+                <FieldError id="co-line1" msg={fieldErrs["co-line1"]} />
               </div>
-              <div className="flex gap-3">
-                <div className="relative flex-1">
+              <div>
+                <FieldLabel htmlFor="co-line2">Apt / unit (optional)</FieldLabel>
+                <input
+                  id="co-line2"
+                  value={addr.line2}
+                  onChange={(e) => setAddr({ ...addr, line2: e.target.value })}
+                  autoComplete="address-line2"
+                  className="w-full rounded-xl px-4 py-2.5 outline-none"
+                  style={inputStyle}
+                />
+              </div>
+              <div>
+                <FieldLabel htmlFor="co-city">City *</FieldLabel>
+                <div className="relative">
                   <select
-                    value={addr.state}
-                    disabled
-                    aria-label="State (delivery is Michigan only)"
-                    title="Delivery is available in Michigan only"
-                    className="appearance-none w-full rounded-xl pl-4 pr-9 py-2.5 outline-none cursor-not-allowed"
-                    style={disabledFieldStyle}
-                  >
-                    {US_STATES.filter((s) => s.code === DELIVERY_STATE).map((s) => (
-                      <option key={s.code} value={s.code}>
-                        {s.name}
-                      </option>
-                    ))}
-                  </select>
-                  <LockGlyph />
-                </div>
-                <div className="relative w-36">
-                  <select
-                    value={addr.zip}
-                    onChange={(e) => setAddr({ ...addr, zip: e.target.value })}
-                    aria-label="ZIP code"
+                    id="co-city"
+                    {...fieldProps("co-city")}
+                    aria-required="true"
+                    value={addr.city}
+                    onChange={(e) => { clearErr("co-city"); setAddr({ ...addr, city: e.target.value }); }}
+                    autoComplete="address-level2"
                     className="appearance-none w-full rounded-xl pl-4 pr-9 py-2.5 outline-none cursor-pointer"
-                    style={{ ...inputStyle, color: addr.zip ? "var(--charcoal)" : "var(--stone)" }}
+                    style={{ ...inputStyle, color: addr.city ? "var(--charcoal)" : "var(--stone)" }}
                   >
-                    <option value="">ZIP *</option>
-                    {DELIVERY_ZIPS.map((z) => (
-                      <option key={z} value={z} style={{ color: "var(--charcoal)" }}>
-                        {z}
+                    <option value="">City *</option>
+                    {DELIVERY_CITIES.map((c) => (
+                      <option key={c} value={c} style={{ color: "var(--charcoal)" }}>
+                        {c}
                       </option>
                     ))}
                   </select>
                   <SelectChevron />
                 </div>
+                <FieldError id="co-city" msg={fieldErrs["co-city"]} />
+              </div>
+              <div className="flex gap-3">
+                <div className="flex-1">
+                  <FieldLabel htmlFor="co-state">State (Michigan only)</FieldLabel>
+                  <div className="relative">
+                    <select
+                      id="co-state"
+                      value={addr.state}
+                      disabled
+                      title="Delivery is available in Michigan only"
+                      className="appearance-none w-full rounded-xl pl-4 pr-9 py-2.5 outline-none cursor-not-allowed"
+                      style={disabledFieldStyle}
+                    >
+                      {US_STATES.filter((s) => s.code === DELIVERY_STATE).map((s) => (
+                        <option key={s.code} value={s.code}>
+                          {s.name}
+                        </option>
+                      ))}
+                    </select>
+                    <LockGlyph />
+                  </div>
+                </div>
+                <div className="w-36">
+                  <FieldLabel htmlFor="co-zip">ZIP *</FieldLabel>
+                  <div className="relative">
+                    <select
+                      id="co-zip"
+                      {...fieldProps("co-zip")}
+                      aria-required="true"
+                      value={addr.zip}
+                      onChange={(e) => { clearErr("co-zip"); setAddr({ ...addr, zip: e.target.value }); }}
+                      autoComplete="postal-code"
+                      className="appearance-none w-full rounded-xl pl-4 pr-9 py-2.5 outline-none cursor-pointer"
+                      style={{ ...inputStyle, color: addr.zip ? "var(--charcoal)" : "var(--stone)" }}
+                    >
+                      <option value="">ZIP *</option>
+                      {DELIVERY_ZIPS.map((z) => (
+                        <option key={z} value={z} style={{ color: "var(--charcoal)" }}>
+                          {z}
+                        </option>
+                      ))}
+                    </select>
+                    <SelectChevron />
+                  </div>
+                  <FieldError id="co-zip" msg={fieldErrs["co-zip"]} />
+                </div>
               </div>
             </>
           )}
 
-          <textarea
-            value={note}
-            onChange={(e) => setNote(e.target.value)}
-            placeholder="Order notes (optional)"
-            aria-label="Order notes"
-            rows={2}
-            className="w-full rounded-xl px-4 py-2.5 outline-none resize-none"
-            style={inputStyle}
-          />
+          <div>
+            <FieldLabel htmlFor="co-note">Order notes (optional)</FieldLabel>
+            <textarea
+              id="co-note"
+              value={note}
+              onChange={(e) => setNote(e.target.value)}
+              rows={2}
+              className="w-full rounded-xl px-4 py-2.5 outline-none resize-none"
+              style={inputStyle}
+            />
+          </div>
         </div>
 
         <h2 className="text-xl mt-7 mb-3" style={{ fontFamily: "var(--font-fredoka)" }}>
@@ -842,7 +941,7 @@ export default function CheckoutForm({
               style={{ borderTop: "1px solid var(--border)", fontFamily: "var(--font-fredoka)" }}
             >
               <span>Total</span>
-              <span style={{ color: "var(--magenta)" }}>
+              <span style={{ color: "var(--magenta-deep)" }}>
                 {totals ? formatCents(totals.totalCents) : formatCents(subtotalCents)}
               </span>
             </div>
@@ -850,8 +949,9 @@ export default function CheckoutForm({
 
           {error && (
             <p
+              role="alert"
               className="mt-4 text-sm rounded-lg px-3 py-2"
-              style={{ backgroundColor: "var(--pink-soft)", color: "var(--magenta-deep)" }}
+              style={{ backgroundColor: "var(--pink-soft)", color: "var(--magenta-ink)" }}
             >
               {error}
             </p>

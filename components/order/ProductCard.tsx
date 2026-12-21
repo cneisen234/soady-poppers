@@ -185,6 +185,7 @@ export default function ProductCard({
                   key={o.label}
                   type="button"
                   onClick={() => setSugarFree(o.sf)}
+                  aria-pressed={active}
                   className="rounded-full px-3 py-1 text-xs font-semibold transition-colors"
                   style={{
                     fontFamily: "var(--font-fredoka)",
@@ -212,6 +213,7 @@ export default function ProductCard({
                   type="button"
                   disabled={!v.available}
                   onClick={() => setVariationId(v.id)}
+                  aria-pressed={active}
                   className="rounded-full px-3 py-1 text-xs font-semibold transition-colors"
                   style={{
                     fontFamily: "var(--font-fredoka)",
@@ -272,6 +274,8 @@ export default function ProductCard({
             >
               {justAdded ? "Added ✓" : soldOut ? "Out of stock" : "Add"}
             </button>
+            {/* "Added ✓" is only seen; this says it to screen readers too */}
+            <span className="sr-only" aria-live="polite">{justAdded ? `${product.name} added to cart` : ""}</span>
           </div>
         </div>
       </div>

@@ -43,7 +43,7 @@ export default async function VisitPage() {
                 {hoursDisplay.map((h) => (
                   <li key={h.label} className="flex items-center justify-between py-2.5">
                     <span className="font-semibold" style={{ fontFamily: 'var(--font-fredoka)', color: 'var(--charcoal)' }}>{h.label}</span>
-                    <span className="font-semibold" style={{ color: h.closed ? 'var(--pink-deep)' : 'var(--teal-deep)' }}>{h.value}</span>
+                    <span className="font-semibold" style={{ color: h.closed ? 'var(--rose-ink)' : 'var(--teal-deep)' }}>{h.value}</span>
                   </li>
                 ))}
               </ul>
@@ -57,7 +57,7 @@ export default async function VisitPage() {
                 <div className="space-y-5">
                   <div>
                     <p className="text-xs font-bold uppercase tracking-wide" style={{ color: 'var(--stone)' }}>Find us</p>
-                    <p className="text-lg font-bold leading-tight" style={{ fontFamily: 'var(--font-fredoka)', color: 'var(--magenta)' }}>{shop.address}</p>
+                    <p className="text-lg font-bold leading-tight" style={{ fontFamily: 'var(--font-fredoka)', color: 'var(--magenta-deep)' }}>{shop.address}</p>
                     <p className="font-semibold" style={{ color: 'var(--charcoal)' }}>{shop.cityStateZip}</p>
                   </div>
                 </div>

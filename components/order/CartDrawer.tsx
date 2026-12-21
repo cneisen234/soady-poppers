@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useRef } from "react";
 import Link from "next/link";
 import { useCart } from "./CartProvider";
+import { useDialog } from "../use-dialog";
 import { formatCents } from "@/lib/money";
 
 // Floating cart button + slide-over drawer. Checkout routes to /order/checkout,
@@ -10,6 +11,9 @@ import { formatCents } from "@/lib/money";
 export default function CartDrawer({ ordering }: { ordering: boolean }) {
   const { items, count, subtotalCents, setQty, remove } = useCart();
   const [open, setOpen] = useState(false);
+  const drawerRef = useRef<HTMLElement>(null);
+  // Focus trap, Escape to close, focus return, body-scroll lock.
+  useDialog(open, () => setOpen(false), drawerRef);
 
   return (
     <>
@@ -18,10 +22,14 @@ export default function CartDrawer({ ordering }: { ordering: boolean }) {
         type="button"
         onClick={() => setOpen(true)}
         className="fixed bottom-5 right-5 z-40 flex items-center gap-2 btn-pop"
-        aria-label="Open cart"
       >
-        <span aria-hidden>🛒</span>
-        <span>Cart</span>
+        {/* Real SVG (not an emoji) so the icon inherits the cream text color and stays crisp/high-contrast on the magenta */}
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <circle cx="9" cy="21" r="1" />
+          <circle cx="20" cy="21" r="1" />
+          <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
+        </svg>
+        <span>Cart</span>{" "}
         {count > 0 && (
           <span
             className="ml-1 inline-flex items-center justify-center rounded-full text-xs font-bold"
@@ -29,10 +37,11 @@ export default function CartDrawer({ ordering }: { ordering: boolean }) {
               minWidth: "1.4rem",
               height: "1.4rem",
               backgroundColor: "var(--bone)",
-              color: "var(--magenta)",
+              color: "var(--magenta-deep)",
             }}
           >
             {count}
+            <span className="sr-only">{count === 1 ? " item" : " items"}</span>
           </span>
         )}
       </button>
@@ -48,17 +57,21 @@ export default function CartDrawer({ ordering }: { ordering: boolean }) {
 
       {/* Drawer */}
       <aside
+        ref={drawerRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="cart-title"
+        inert={!open || undefined}
         className={`fixed top-0 right-0 z-50 h-full w-full max-w-md flex flex-col transition-transform duration-300 ${
           open ? "translate-x-0" : "translate-x-full"
         }`}
         style={{ backgroundColor: "var(--cream)", borderLeft: "2px solid var(--charcoal)" }}
-        aria-hidden={!open}
       >
         <header
           className="flex items-center justify-between px-5 py-4"
           style={{ borderBottom: "2px solid var(--charcoal)" }}
         >
-          <h2 className="text-2xl" style={{ fontFamily: "var(--font-fredoka)" }}>
+          <h2 id="cart-title" className="text-2xl" style={{ fontFamily: "var(--font-fredoka)" }}>
             Your Cart
           </h2>
           <button
@@ -148,7 +161,7 @@ export default function CartDrawer({ ordering }: { ordering: boolean }) {
           >
             <div className="flex items-center justify-between text-lg">
               <span style={{ fontFamily: "var(--font-fredoka)" }}>Subtotal</span>
-              <span style={{ fontFamily: "var(--font-fredoka)", color: "var(--magenta)" }}>
+              <span style={{ fontFamily: "var(--font-fredoka)", color: "var(--magenta-deep)" }}>
                 {formatCents(subtotalCents)}
               </span>
             </div>

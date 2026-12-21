@@ -24,10 +24,10 @@ export const metadata: Metadata = {
 export const dynamic = 'force-dynamic';
 
 const accentColor: Record<Accent, string> = {
-  pink: 'var(--pink-deep)',
+  pink: 'var(--rose-ink)',
   teal: 'var(--teal-deep)',
-  lemon: 'var(--lemon-deep)',
-  magenta: 'var(--magenta)',
+  lemon: 'var(--lemon-ink)',
+  magenta: 'var(--magenta-deep)',
   lime: 'var(--pine)',
 };
 
@@ -85,7 +85,7 @@ function Tiers({ tiers }: { tiers: PriceTier[] }) {
         >
           <strong style={{ fontFamily: 'var(--font-fredoka)' }}>{t.label}</strong>
           {t.detail && <span style={{ color: 'var(--stone)' }} className="text-xs">{t.detail}</span>}
-          <span style={{ color: 'var(--magenta)', fontFamily: 'var(--font-fredoka)' }} className="font-bold">{t.price}</span>
+          <span style={{ color: 'var(--magenta-deep)', fontFamily: 'var(--font-fredoka)' }} className="font-bold">{t.price}</span>
         </span>
       ))}
     </div>
@@ -189,7 +189,7 @@ export default async function MenuPage() {
         <div className="rounded-[1.5rem] p-6 md:p-8 flex flex-col md:flex-row items-center gap-6" style={{ background: 'linear-gradient(120deg, var(--pink-soft), var(--lemon-soft))', border: '2px solid var(--charcoal)', boxShadow: '6px 6px 0 var(--charcoal)' }}>
           <Image src="/soady-poppers-logo.webp" alt="Soady Poppers mascot" width={200} height={200} className="w-24 h-24 rounded-full object-cover border-2 border-[var(--charcoal)] shrink-0" />
           <div className="text-center md:text-left">
-            <span className="eyebrow">Our #1 seller</span>
+            <span className="eyebrow" style={{ color: 'var(--magenta-ink)' }}>Our #1 seller</span>
             <h2 className="text-2xl md:text-3xl mt-1">
               <span className="font-script" style={{ color: 'var(--magenta)' }}>{topSeller.name}</span>
             </h2>
@@ -238,7 +238,7 @@ export default async function MenuPage() {
       {/* Order CTA */}
       <section className="section-padding">
         <div className="container mx-auto px-4">
-          <div className="rounded-[1.5rem] p-8 text-center" style={{ background: 'var(--teal-deep)' }}>
+          <div className="on-teal rounded-[1.5rem] p-8 text-center" style={{ background: 'var(--teal-deep)' }}>
             <h2 className="text-2xl md:text-3xl" style={{ color: 'var(--bone)' }}>Ready for a pop?</h2>
             <div className="mt-6 flex flex-col sm:flex-row gap-3 justify-center">
               <Link href="/order" className="btn-pop">Order Online</Link>

@@ -19,28 +19,28 @@ const categories = [
     href: '/menu#dirty-soda',
     label: 'Dirty Sodas',
     blurb: 'Your pop, loaded with syrups, cream & cold foam.',
-    accent: 'var(--magenta)',
+    accent: 'var(--magenta-deep)',
     emoji: '🥤',
   },
   {
     href: '/menu#lemonade',
     label: 'Fresh Lemonade',
     blurb: 'Squeezed to order — classic, flavored or dirty.',
-    accent: 'var(--lemon-deep)',
+    accent: 'var(--lemon-ink)',
     emoji: '🍋',
   },
   {
     href: '/menu#energy',
     label: 'Energy & Fizzy',
     blurb: 'Main-character energy and sparkling refreshers.',
-    accent: 'var(--teal)',
+    accent: 'var(--teal-deep)',
     emoji: '⚡',
   },
   {
     href: '/big-poppas',
     label: 'Kettle Corn',
     blurb: "Big Poppa's, popped fresh and hand-bagged.",
-    accent: 'var(--pink-deep)',
+    accent: 'var(--rose-ink)',
     emoji: '🍿',
   },
 ];
@@ -85,9 +85,9 @@ export default async function Home() {
                 </span>
               </h1>
               <p className="fade-in-up stagger-2 mt-6 text-lg md:text-xl max-w-md mx-auto lg:mx-0" style={{ color: 'var(--ash)' }}>
-                Hand-crafted <strong style={{ color: 'var(--magenta)' }}>dirty sodas</strong>, fresh-squeezed{' '}
-                <strong style={{ color: 'var(--lemon-deep)' }}>lemonade</strong> & Big Poppa&apos;s{' '}
-                <strong style={{ color: 'var(--pink-deep)' }}>gourmet kettle corn</strong>. Made fresh, made fun.
+                Hand-crafted <strong style={{ color: 'var(--magenta-ink)' }}>dirty sodas</strong>, fresh-squeezed{' '}
+                <strong style={{ color: 'var(--lemon-ink)' }}>lemonade</strong> & Big Poppa&apos;s{' '}
+                <strong style={{ color: 'var(--rose-ink)' }}>gourmet kettle corn</strong>. Made fresh, made fun.
               </p>
               <div className="fade-in-up stagger-3 mt-8 flex flex-col sm:flex-row gap-3 justify-center lg:justify-start">
                 <Link href="/menu" className="btn-pop text-base">See the Menu</Link>
@@ -111,7 +111,7 @@ export default async function Home() {
                     alt="A Soady Poppers layered lemonade in a logo cup"
                     width={900}
                     height={1200}
-                    priority
+                    loading="eager"
                     className="w-full h-auto object-cover"
                   />
                 </div>
@@ -157,7 +157,7 @@ export default async function Home() {
       </section>
 
       {/* ---------------- SIGNATURE DRINK (dark band) ---------------- */}
-      <section className="relative overflow-hidden" style={{ backgroundColor: 'var(--teal-deep)' }}>
+      <section className="on-teal relative overflow-hidden" style={{ backgroundColor: 'var(--teal-deep)' }}>
         <div
           className="absolute top-0 right-0 w-[420px] h-[420px] rounded-full opacity-25 blur-3xl pointer-events-none"
           style={{ background: 'radial-gradient(circle, var(--pink) 0%, transparent 70%)', transform: 'translate(25%, -25%)' }}
@@ -167,10 +167,10 @@ export default async function Home() {
             <div className="order-2 lg:order-1">
               <span className="eyebrow eyebrow-on-dark mb-3 inline-block">Our #1 seller</span>
               <h2 className="text-4xl md:text-5xl" style={{ color: 'var(--bone)' }}>
-                <span className="font-script" style={{ color: 'var(--pink)' }}>{topSeller.name}</span>
+                <span className="font-script" style={{ color: 'var(--pink-light)' }}>{topSeller.name}</span>
               </h2>
               <p className="mt-4 text-lg" style={{ color: 'var(--bone)' }}>{topSeller.desc}</p>
-              <p className="mt-3 max-w-md" style={{ color: 'var(--bone)', opacity: 0.8 }}>{topSeller.note}</p>
+              <p className="mt-3 max-w-md" style={{ color: 'var(--bone)', opacity: 0.9 }}>{topSeller.note}</p>
               <div className="mt-7 flex flex-wrap gap-3">
                 <Link href="/menu" className="btn-pop">Explore the Menu</Link>
                 <Link href="/visit" className="btn-outline btn-outline-cream">Visit the Shop</Link>

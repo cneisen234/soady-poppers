@@ -1,7 +1,8 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { useCart } from "./CartProvider";
+import { useDialog } from "../use-dialog";
 import { formatCents } from "@/lib/money";
 import type { CustomDrinkData, CustomPrefill } from "@/lib/custom-drink-types";
 
@@ -57,6 +58,10 @@ export default function CustomDrinkWizard({
   const [caffeine, setCaffeine] = useState(false);
   const [electrolytes, setElectrolytes] = useState(false);
   const [milkId, setMilkId] = useState<string | null>(null);
+
+  // The wizard is mounted only while open: focus trap, Escape to close, focus return.
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useDialog(true, onClose, dialogRef);
 
   // When customizing with two-plus category bases, the customer picks one before
   // the wizard proper.
@@ -202,6 +207,7 @@ export default function CustomDrinkWizard({
 
   return (
     <div
+      ref={dialogRef}
       role="dialog"
       aria-modal="true"
       aria-label="Build your own drink"
@@ -466,12 +472,13 @@ function Chip({
       type="button"
       disabled={disabled}
       onClick={onClick}
+      aria-pressed={active}
       className="rounded-full px-4 py-2 text-sm font-semibold transition-colors"
       style={{
         fontFamily: "var(--font-fredoka)",
         border: `2px solid ${active ? "var(--magenta)" : "var(--border)"}`,
         backgroundColor: active ? "var(--pink-soft)" : "var(--paper)",
-        color: disabled ? "var(--stone)" : active ? "var(--magenta-deep)" : "var(--charcoal)",
+        color: disabled ? "var(--stone)" : active ? "var(--magenta-ink)" : "var(--charcoal)",
         cursor: disabled ? "not-allowed" : "pointer",
         opacity: disabled ? 0.55 : 1,
       }}
@@ -500,9 +507,10 @@ function ToggleRow({
       </span>
       <input
         type="checkbox"
+        role="switch"
+        className="pop-switch"
         checked={checked}
         onChange={(e) => onChange(e.target.checked)}
-        style={{ width: 20, height: 20, accentColor: "var(--magenta)" }}
       />
     </label>
   );

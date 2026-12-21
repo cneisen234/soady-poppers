@@ -36,7 +36,7 @@
   --paper: #FCF8EC;          /* lighter alt surface + cards */
   --charcoal: #2B2630;       /* warm near-black — headings + body */
   --ash: #5B5560;            /* muted body text */
-  --stone: #8A8390;          /* secondary text + labels */
+  --stone: #6E6878;          /* secondary text + labels — darkened to 4.7:1 on cream (WCAG AA) */
   --bone: #FBF6EA;           /* text on dark backgrounds */
   --ink: #241F2B;            /* deep near-black for the Big Poppa's neon band */
   --border: #EAE0C9;
@@ -47,6 +47,13 @@
   /* A touch deeper than --magenta-deep: Pilot Light's text on --pink-soft reads
      4.8:1 (--magenta-deep is 4.3:1, under the 4.5:1 rule) and looks the same. */
   --magenta-ink: #B81F6C;
+
+  /* Text-only shades for WCAG AA (4.5:1). Each is its brand color moved just far
+     enough to read; the bright originals stay for fills, hearts and big script. */
+  --lemon-ink: #816212;      /* lemon, deepened for text: 4.5:1 even on the pink hero wash, 5:1 on cream */
+  --rose-ink: #A64666;       /* --pink-deep, deepened for text: 4.5:1 even on the pink hero wash, 5:1 on cream */
+  --lemon-light: #F8E28A;    /* lemon, lightened for small text on --teal-deep: 4.5:1 */
+  --pink-light: #F6ABC3;     /* pink, lightened for big script on --teal-deep: 3.2:1 */
 
   /* Kindling site conventions: theme (docs/site-conventions.md, in Pilot Light) */
   --surface: var(--paper);
@@ -83,6 +90,37 @@
 button:not(:disabled) {
   cursor: pointer;
 }
+
+/* ---- Keyboard focus (WCAG 2.4.7) ----
+   A visible branded focus ring on everything focusable. Form fields set
+   `outline-none`; this unlayered rule overrides it on keyboard focus. */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[tabindex]:focus-visible {
+  outline: 3px solid var(--magenta);
+  outline-offset: 2px;
+}
+/* On the dark Big Poppa's world + the teal mobile menu, a magenta ring is too
+   low-contrast against the background — switch to the light brand colors. */
+.bp-scope :is(a, button, input, select, textarea, [tabindex]):focus-visible { outline-color: var(--bp-cyan); }
+.nav-overlay a:focus-visible { outline-color: var(--lemon); }
+/* The teal-deep bands (footer, top seller, about, menu CTA): lemon reads 3.8:1 there, magenta 1.4:1 */
+.on-teal :is(a, button, input, select, textarea, [tabindex]):focus-visible { outline-color: var(--lemon); }
+
+/* Skip link: the first focusable element, hidden until focused (accessibility) */
+.skip-link {
+  position: fixed; left: 1rem; top: 0; z-index: 60;
+  transform: translateY(-120%);
+  padding: 0.7rem 1.2rem; border-radius: 0 0 12px 12px;
+  font-family: var(--font-fredoka), sans-serif; font-weight: 600;
+  color: var(--bone); background-color: var(--charcoal);
+  transition: transform 0.2s ease;
+}
+.skip-link:focus { transform: translateY(0); }
+main:focus { outline: none; } /* no focus box when the skip link lands focus on <main> */
 
 body {
   background-color: var(--cream);
@@ -124,9 +162,9 @@ h1, h2, h3, h4, h5, h6 {
   letter-spacing: 0.2em;
   font-size: 0.76rem;
   font-weight: 600;
-  color: var(--magenta);
+  color: var(--magenta-deep); /* was --magenta (3.5:1 on cream); deep reads 4.7:1 (WCAG AA) */
 }
-.eyebrow-on-dark { color: var(--lemon); }
+.eyebrow-on-dark { color: var(--lemon-light); } /* --lemon was 3.8:1 on teal-deep */
 
 .section-padding { padding: 5.5rem 1rem; }
 @media (max-width: 768px) {
@@ -145,7 +183,7 @@ h1, h2, h3, h4, h5, h6 {
   font-weight: 600;
   letter-spacing: 0.01em;
   color: var(--bone);
-  background-color: var(--magenta);
+  background-color: var(--magenta-deep); /* was --magenta (3.7:1 w/ cream text); deep reads 5.0:1 (WCAG AA) */
   border: 2px solid var(--charcoal);
   border-radius: 9999px;
   padding: 0.8rem 1.9rem;
@@ -153,7 +191,7 @@ h1, h2, h3, h4, h5, h6 {
   transition: transform 0.14s ease, box-shadow 0.14s ease, background-color 0.25s ease;
 }
 .btn-pop:hover {
-  background-color: var(--magenta-deep);
+  background-color: var(--magenta-ink);
   transform: translate(2px, 2px);
   box-shadow: 2px 2px 0 var(--charcoal);
 }
@@ -168,7 +206,7 @@ h1, h2, h3, h4, h5, h6 {
   font-family: var(--font-fredoka), sans-serif;
   font-weight: 600;
   color: var(--bone);
-  background-color: var(--teal);
+  background-color: var(--teal-deep); /* was --teal (3.1:1 w/ cream text); deep reads 5.4:1 (WCAG AA) */
   border: 2px solid var(--charcoal);
   border-radius: 9999px;
   padding: 0.8rem 1.9rem;
@@ -176,7 +214,7 @@ h1, h2, h3, h4, h5, h6 {
   transition: transform 0.14s ease, box-shadow 0.14s ease, background-color 0.25s ease;
 }
 .btn-teal:hover {
-  background-color: var(--teal-deep);
+  background-color: #1C5560; /* a touch deeper than --teal-deep for the hover press (7.7:1) */
   transform: translate(2px, 2px);
   box-shadow: 2px 2px 0 var(--charcoal);
 }
@@ -260,7 +298,7 @@ h1, h2, h3, h4, h5, h6 {
   font-weight: 600;
   font-size: 0.76rem;
   letter-spacing: 0.02em;
-  color: var(--magenta-deep);
+  color: var(--magenta-ink); /* was --magenta-deep (4.3:1 on pink-soft); ink reads 4.8:1 (WCAG AA) */
   background-color: var(--pink-soft);
   border-radius: 9999px;
   padding: 0.3rem 0.85rem;
@@ -342,7 +380,23 @@ h1, h2, h3, h4, h5, h6 {
 
 @media (prefers-reduced-motion: reduce) {
   .fade-in-up, .twinkle { animation: none; opacity: 1; }
+  .pop-switch, .pop-switch::after { transition: none; }
 }
+
+/* Switch (on/off choices in the drink builder): a pill track with a cream knob,
+   inked like the cards; on = magenta-deep. */
+.pop-switch {
+  appearance: none; flex: none; position: relative; width: 44px; height: 26px; margin: 0;
+  border: 2px solid var(--charcoal); border-radius: 999px; background: var(--border);
+  cursor: pointer; transition: background-color 0.2s ease;
+}
+.pop-switch::after {
+  content: ''; position: absolute; top: 2px; left: 2px; width: 18px; height: 18px;
+  border-radius: 999px; background: var(--paper); box-shadow: 0 0 0 1.5px var(--charcoal);
+  transition: transform 0.2s ease;
+}
+.pop-switch:checked { background: var(--magenta-deep); }
+.pop-switch:checked::after { transform: translateX(18px); }
 
 /* ============================================================================
    BIG POPPA'S KETTLE CORN — neon graffiti sub-brand

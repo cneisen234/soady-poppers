@@ -23,7 +23,7 @@ export default function OpenSign({
   const sub = hydrated ? status!.sub : '';
 
   const headlineColor = !hydrated ? 'var(--teal-deep)' : open ? 'var(--pine)' : 'var(--magenta)';
-  const scriptColor = !hydrated ? 'var(--stone)' : open ? 'var(--teal-deep)' : 'var(--pink-deep)';
+  const scriptColor = !hydrated ? 'var(--stone)' : open ? 'var(--teal-deep)' : 'var(--rose-ink)'; // deeper rose: 5.4:1 on paper (WCAG AA); --pink-deep was 3.3:1
   const shadowColor = open ? 'rgba(78,158,126,0.55)' : 'rgba(240,121,159,0.6)';
 
   return (

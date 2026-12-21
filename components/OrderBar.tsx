@@ -20,8 +20,9 @@ export default function OrderBar() {
         aria-hidden
         style={{ height: 'calc(env(safe-area-inset-bottom, 0px) + 2.6rem)' }}
       />
-      <div
-        className="md:hidden fixed bottom-0 inset-x-0 z-40 px-3 pt-2 pb-[calc(env(safe-area-inset-bottom,0px)+0.6rem)]"
+      <nav
+        aria-label="Order or call"
+        className="on-teal md:hidden fixed bottom-0 inset-x-0 z-40 px-3 pt-2 pb-[calc(env(safe-area-inset-bottom,0px)+0.6rem)]"
         style={{
           backgroundColor: 'rgba(37, 110, 122, 0.96)', // --teal-deep, the brand's dark band
           backdropFilter: 'blur(8px)',
@@ -47,7 +48,7 @@ export default function OrderBar() {
             Order Online
           </Link>
         </div>
-      </div>
+      </nav>
     </>
   );
 }

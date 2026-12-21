@@ -303,6 +303,7 @@ export default function Storefront({
                   <button
                     type="button"
                     onClick={() => setCategory(cat.id)}
+                    aria-pressed={active}
                     className="whitespace-nowrap rounded-full px-4 py-1.5 text-sm font-semibold transition-colors"
                     style={{
                       fontFamily: "var(--font-fredoka)",

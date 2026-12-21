@@ -28,7 +28,7 @@ export default function AboutPage() {
             </div>
             <div>
               <span className="eyebrow mb-3 inline-block">Meet the boss</span>
-              <h2 className="text-3xl md:text-4xl">The face behind the shades</h2>
+              <h1 className="text-3xl md:text-4xl">The face behind the shades</h1>
               <p className="mt-4 text-lg" style={{ color: 'var(--ash)' }}>
                 That pup in the pink heart sunglasses on every cup, banner and sign? She’s the real deal — the
                 good girl the whole shop is named for.
@@ -50,7 +50,7 @@ export default function AboutPage() {
                 <Link
                   href="/big-poppas"
                   className="bp-graffiti align-baseline transition-opacity hover:opacity-80"
-                  style={{ color: 'var(--magenta)', fontSize: '1.18em', letterSpacing: '0.01em' }}
+                  style={{ color: 'var(--magenta-deep)', fontSize: '1.18em', letterSpacing: '0.01em' }}
                 >
                   Big Poppa’s Kettle Corn
                 </Link>
@@ -76,12 +76,12 @@ export default function AboutPage() {
       </section>
 
       {/* CTA */}
-      <section className="relative overflow-hidden" style={{ backgroundColor: 'var(--teal-deep)' }}>
+      <section className="on-teal relative overflow-hidden" style={{ backgroundColor: 'var(--teal-deep)' }}>
         <div className="container mx-auto px-4 section-padding text-center relative">
           <h2 className="text-3xl md:text-5xl" style={{ color: 'var(--bone)' }}>
             Come say <span className="font-script" style={{ color: 'var(--lemon)' }}>hi</span>
           </h2>
-          <p className="mt-4 text-lg max-w-xl mx-auto" style={{ color: 'var(--bone)', opacity: 0.85 }}>
+          <p className="mt-4 text-lg max-w-xl mx-auto" style={{ color: 'var(--bone)', opacity: 0.9 }}>
             Meet the family and find your new favorite drink.
           </p>
           <div className="mt-8 flex flex-col sm:flex-row gap-3 justify-center">

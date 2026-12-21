@@ -21,7 +21,9 @@ export default function OpenStatus({ compact = false, className = '', hours }: P
   const text = !hydrated ? 'Hours' : compact ? status!.short : status!.sub;
 
   // Colors: green = open, pink = closed, muted stone = pre-hydration placeholder
-  const fg = !hydrated ? 'var(--stone)' : open ? 'var(--pine)' : 'var(--pink-deep)';
+  // Pine and rose, deepened just enough to hold 4.5:1 on their wash even when the scrolled header turns
+  // see-through over the dark Big Poppa's sections (5.7:1 on plain cream).
+  const fg = !hydrated ? 'var(--stone)' : open ? '#285E4C' : '#8B3B56';
   const bg = !hydrated
     ? 'rgba(138,131,144,0.12)'
     : open

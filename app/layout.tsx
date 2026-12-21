@@ -90,8 +90,9 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       className={`${pacifico.variable} ${fredoka.variable} ${nunito.variable} ${bangers.variable} ${permanentMarker.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
+        <a href="#main-content" className="skip-link">Skip to content</a>
         <Navigation hours={hours} links={nav.links} />
-        <main className="flex-1">{children}</main>
+        <main id="main-content" tabIndex={-1} className="flex-1">{children}</main>
         <Footer hours={hours} columns={nav.footer} />
         {/* Mobile-only floating "Order Online" bar (hidden on the order flow) */}
         <OrderBar />
