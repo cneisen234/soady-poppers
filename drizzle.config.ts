@@ -1,22 +1,15 @@
-// drizzle-kit configuration — used by the `db:*` scripts to generate and apply
-// migrations from lib/db/schema.ts.
-//
-// The CLI runs outside Next.js, so it doesn't auto-load .env.local — we load it
-// explicitly. Migrations use the DIRECT (non-pooled) connection: schema changes
-// run as a single session and shouldn't go through the connection pooler.
+// For drizzle-kit, which runs outside Next.js and so reads .env.local itself. Migrations go past the pooler when they can:
+// they need one connection from start to end.
 
 import { config } from "dotenv";
 import { defineConfig } from "drizzle-kit";
 
 config({ path: ".env.local" });
 
-const migrationUrl =
-  process.env.POSTGRES_URL_NON_POOLING ?? process.env.DATABASE_URL;
+const migrationUrl = process.env.POSTGRES_URL_NON_POOLING ?? process.env.DATABASE_URL;
 
 if (!migrationUrl) {
-  throw new Error(
-    "Set POSTGRES_URL_NON_POOLING (preferred) or DATABASE_URL in .env.local before running drizzle-kit.",
-  );
+  throw new Error("Set POSTGRES_URL_NON_POOLING (preferred) or DATABASE_URL in .env.local before running drizzle-kit.");
 }
 
 export default defineConfig({

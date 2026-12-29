@@ -1,284 +1,154 @@
 "use client";
 
 import Image from "next/image";
-import { useState } from "react";
-import type { Product } from "@/lib/catalog";
+import { useEffect, useState } from "react";
+import { SECOND } from "@/lib/dates";
+import { styleName } from "@/lib/drinks";
+import { formatCents } from "@/lib/money";
+import type { Product } from "@/lib/pricing";
+import { Badge } from "../Badge";
+import { Button } from "../Button";
+import { Card } from "../Card";
+import { Pills } from "../Choices";
+import Icon from "../Icon";
+import Title from "../Title";
+import { WhyFull } from "./CartDrawer";
 import { useCart } from "./CartProvider";
 
-// A single drink: photo (or branded placeholder), name, description, a size
-// selector when there's more than one variation, price, and add-to-cart.
-// Sold-out state is driven by the `available` flags from Square.
+const SAID_FOR = 1.2 * SECOND;
 
-function Placeholder() {
-  // No photo yet — a soft branded tile with a soda-cup icon.
+/** A photo that's missing or broken shows a cup. */
+function ProductImage({ product }: { product: Product }) {
+  const [failed, setFailed] = useState(false);
   return (
-    <div
-      className="flex items-center justify-center h-48 w-full"
-      style={{
-        background: "linear-gradient(135deg, var(--pink-soft), var(--lemon-soft))",
-      }}
-    >
-      <svg
-        width="76"
-        height="76"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="var(--magenta)"
-        strokeWidth="1.4"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        style={{ opacity: 0.5 }}
-        aria-hidden
-      >
-        {/* lid */}
-        <rect x="4.8" y="6" width="14.4" height="2.6" rx="1.1" />
-        {/* straw */}
-        <path d="M14.6 6 L16.2 2.4" />
-        {/* cup */}
-        <path d="M6.8 8.6 L8.6 21 h6.8 L17.2 8.6 Z" />
-        {/* soda line */}
-        <path d="M7.6 12.4 H16.4" />
-      </svg>
+    <div className="relative flex h-48 items-center justify-center bg-(image:--candy)">
+      {product.imageUrl && !failed ? (
+        <Image src={product.imageUrl} alt={product.name} fill sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" className="object-contain p-2" onError={() => setFailed(true)} />
+      ) : (
+        <span className="text-magenta opacity-50">
+          <Icon name="cup" size={76} />
+        </span>
+      )}
     </div>
   );
 }
 
-export default function ProductCard({
-  product,
-  ordering,
-  onCustomize,
-}: {
-  product: Product;
-  ordering: boolean;
-  /** When set (and the item has a recipe), shows a "Customize" button that opens
-   * the build wizard pre-filled with this drink. */
-  onCustomize?: () => void;
-}) {
-  const { add } = useCart();
-  const sellable = product.variations.filter((v) => v.available);
-  const [variationId, setVariationId] = useState(
-    (sellable[0] ?? product.variations[0])?.id,
-  );
-  const [justAdded, setJustAdded] = useState(false);
-  // Plain sugar-free-capable items (e.g. Classic Lemonade) get a Regular/Sugar-free
-  // pill, like the size pills. Only shown when the item opts in via `styleChoice`.
+/** Beside the name of a drink that can be had sugar-free. */
+const Leaf = () => (
+  <svg viewBox="0 0 16 16" width="16" height="16" role="img" aria-label="Sugar-free" stroke="var(--leaf-line)" strokeLinecap="round" strokeLinejoin="round" className="shrink-0">
+    <path d="M13 3c0 5.5-3 8.5-7.5 8.5C4 11.5 3 10 3 8.5 3 5 6 3 13 3Z" fill="var(--leaf-light)" />
+    <path d="M5 11.5C6.5 9 8.5 7.5 11 6.5" fill="none" />
+  </svg>
+);
+
+/** `onCustomize`: opens the drink builder with it. */
+export default function ProductCard({ product, onCustomize }: { product: Product; onCustomize?: () => void }) {
+  const { add, isFull } = useCart();
+  const { id, name, description, available, variations, style } = product;
+  const [pickedId, setPickedId] = useState<string>();
   const [sugarFree, setSugarFree] = useState(false);
+  const size = variations.find((v) => v.id === pickedId && v.available) ?? variations.find((v) => v.available) ?? variations[0];
+  const isAllTaken = available && isFull(id);
 
-  const selected =
-    product.variations.find((v) => v.id === variationId) ?? product.variations[0];
-  const soldOut = !product.available;
-  const canAdd = ordering && !soldOut && selected?.available;
-  const canCustomize = ordering && !soldOut && !!product.recipe && !!onCustomize;
-  // A customizable item offers sugar-free unless it's regular-only; it offers
-  // both styles unless it's restricted to one. styleChoice items (plain Classic
-  // Lemonade) already carry both via their own pill.
-  const offersSugarFree =
-    (!!product.recipe || product.styleChoice) && !product.regularOnly;
-  const offersBothStyles =
-    (!!product.recipe || product.styleChoice) &&
-    !product.sugarFreeOnly &&
-    !product.regularOnly;
-
-  function handleAdd() {
-    if (!canAdd || !selected) return;
-    add({
-      // A both-styles item makes Regular vs Sugar-free its own cart line.
-      lineId: offersBothStyles ? `${selected.id}:${sugarFree ? "sf" : "reg"}` : undefined,
-      variationId: selected.id,
-      productId: product.id,
-      productName: product.name,
-      variationName: offersBothStyles
-        ? `${sugarFree ? "Sugar-free" : "Regular"} · ${selected.name}`
-        : selected.name,
-      priceCents: selected.priceCents,
-      imageUrl: product.imageUrl,
-    });
-    setJustAdded(true);
-    setTimeout(() => setJustAdded(false), 1200);
-  }
+  const [added, setAdded] = useState(0);
+  useEffect(() => {
+    if (!added) return;
+    const timer = setTimeout(() => setAdded(0), SAID_FOR);
+    return () => clearTimeout(timer);
+  }, [added]);
 
   return (
-    <div
-      className="card-pop overflow-hidden flex flex-col"
-      style={soldOut ? { opacity: 0.6 } : undefined}
-    >
+    <Card className={`flex flex-col overflow-hidden ${available ? "" : "opacity-60"}`}>
       <div className="relative">
-        {product.imageUrl ? (
-          // Contain (never crop) on the same branded gradient as the placeholder,
-          // so any photo — portrait or landscape — shows in full; resized for the card.
-          <div
-            className="relative h-48 w-full"
-            style={{
-              background: "linear-gradient(135deg, var(--pink-soft), var(--lemon-soft))",
-            }}
-          >
-            <Image
-              src={product.imageUrl}
-              alt={product.name}
-              fill
-              sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
-              className="object-contain p-2"
+        <ProductImage product={product} />
+        {!available && (
+          <div className="absolute top-2 right-2">
+            <Badge look="dark">Sold Out</Badge>
+          </div>
+        )}
+      </div>
+
+      <div className="flex flex-1 flex-col p-4">
+        <div className="flex items-center gap-1.5">
+          <Title as="h3" look="drink">
+            {name}
+          </Title>
+          {(style === "sugar-free" || style === "either") && <Leaf />}
+        </div>
+        {description && <p className="mt-1 text-sm leading-snug text-ash">{description}</p>}
+
+        {style === "either" && (
+          <div className="mt-3">
+            <Pills look="card" label={`${name}, regular or sugar-free`} options={[false, true].map((v) => ({ key: styleName(v), label: styleName(v), picked: v === sugarFree, onPick: () => setSugarFree(v) }))} />
+          </div>
+        )}
+        {variations.length > 1 && (
+          <div className="mt-3">
+            <Pills
+              look="card"
+              label={`${name}, size`}
+              options={variations.map((v) => ({
+                key: v.id,
+                label: (
+                  <>
+                    {v.name} · {formatCents(v.priceCents)}
+                    {v.sale && <s className="price-was ml-1">{formatCents(v.priceCents + v.sale.offCents)}</s>}
+                  </>
+                ),
+                picked: v.id === size.id,
+                disabled: !v.available,
+                onPick: () => setPickedId(v.id),
+              }))}
             />
           </div>
-        ) : (
-          <Placeholder />
         )}
-        {soldOut && (
-          <span
-            className="absolute top-2 right-2 badge"
-            style={{ backgroundColor: "var(--charcoal)", color: "var(--bone)" }}
-          >
-            Sold Out
-          </span>
-        )}
-      </div>
 
-      <div className="p-4 flex flex-col flex-1">
-        <h3
-          className="text-lg flex items-center gap-1.5"
-          style={{ fontFamily: "var(--font-fredoka)", color: "var(--charcoal)" }}
-        >
-          {product.name}
-          {offersSugarFree && (
-            <svg
-              width="16"
-              height="16"
-              viewBox="0 0 16 16"
-              fill="none"
-              role="img"
-              aria-label="Sugar-free"
-              style={{ flex: "0 0 auto" }}
-            >
-              <title>Sugar-free</title>
-              <path
-                d="M13 3c0 5.5-3 8.5-7.5 8.5C4 11.5 3 10 3 8.5 3 5 6 3 13 3Z"
-                fill="#6fbf73"
-                stroke="#2f7d43"
-                strokeWidth="1"
-                strokeLinejoin="round"
-              />
-              <path
-                d="M5 11.5C6.5 9 8.5 7.5 11 6.5"
-                stroke="#2f7d43"
-                strokeWidth="1"
-                strokeLinecap="round"
-              />
-            </svg>
+        <div className="mt-auto flex items-center justify-between gap-3 pt-4">
+          {size && (
+            <p className="flex flex-wrap items-center gap-1.5">
+              <span className="price-tag">{formatCents(size.priceCents)}</span>
+              {size.sale && (
+                <>
+                  <s className="price-was text-sm">{formatCents(size.priceCents + size.sale.offCents)}</s>
+                  <span className="sale-chip">{size.sale.name}</span>
+                </>
+              )}
+            </p>
           )}
-        </h3>
-        {product.description && (
-          <p className="mt-1 text-sm leading-snug" style={{ color: "var(--ash)" }}>
-            {product.description}
-          </p>
-        )}
-
-        {/* Regular / Sugar-free pill — any item offering both styles */}
-        {offersBothStyles && (
-          <div className="mt-3 flex flex-wrap gap-1.5">
-            {[
-              { sf: false, label: "Regular" },
-              { sf: true, label: "Sugar-free" },
-            ].map((o) => {
-              const active = sugarFree === o.sf;
-              return (
-                <button
-                  key={o.label}
-                  type="button"
-                  onClick={() => setSugarFree(o.sf)}
-                  aria-pressed={active}
-                  className="rounded-full px-3 py-1 text-xs font-semibold transition-colors"
-                  style={{
-                    fontFamily: "var(--font-fredoka)",
-                    border: `1.5px solid ${active ? "var(--magenta)" : "var(--border)"}`,
-                    backgroundColor: active ? "var(--pink-soft)" : "var(--paper)",
-                    color: "var(--charcoal)",
-                    cursor: "pointer",
-                  }}
-                >
-                  {o.label}
-                </button>
-              );
-            })}
-          </div>
-        )}
-
-        {/* Size selector (only when there's a real choice) */}
-        {product.variations.length > 1 && (
-          <div className="mt-3 flex flex-wrap gap-1.5">
-            {product.variations.map((v) => {
-              const active = v.id === variationId;
-              return (
-                <button
-                  key={v.id}
-                  type="button"
-                  disabled={!v.available}
-                  onClick={() => setVariationId(v.id)}
-                  aria-pressed={active}
-                  className="rounded-full px-3 py-1 text-xs font-semibold transition-colors"
-                  style={{
-                    fontFamily: "var(--font-fredoka)",
-                    border: `1.5px solid ${active ? "var(--magenta)" : "var(--border)"}`,
-                    backgroundColor: active ? "var(--pink-soft)" : "var(--paper)",
-                    color: v.available ? "var(--charcoal)" : "var(--stone)",
-                    textDecoration: v.available ? "none" : "line-through",
-                    cursor: v.available ? "pointer" : "not-allowed",
-                  }}
-                >
-                  {v.name} · {v.priceLabel}
-                  {v.originalPriceLabel ? <s className="price-was ml-1">{v.originalPriceLabel}</s> : null}
-                </button>
-              );
-            })}
-          </div>
-        )}
-
-        <div className="mt-auto pt-4 flex items-center justify-between gap-3">
-          <span className="flex flex-wrap items-center gap-1.5">
-            {/* A live product discount: the sale price, the regular price struck through. */}
-            <span className="price-tag" style={{ fontSize: "0.95rem" }}>
-              {selected?.priceLabel}
-            </span>
-            {selected?.originalPriceLabel ? (
-              <>
-                <s className="price-was text-sm" aria-label={`Regular price ${selected.originalPriceLabel}`}>
-                  {selected.originalPriceLabel}
-                </s>
-                <span className="sale-chip">{selected.saleName}</span>
-              </>
-            ) : null}
-          </span>
           <div className="flex items-center gap-2">
-            {canCustomize && (
-              <button type="button" onClick={onCustomize} className="btn-outline text-sm">
+            {available && onCustomize && (
+              <Button look="line" kind="small" onClick={onCustomize} aria-label={`Customize ${name}`}>
                 Customize
-              </button>
+              </Button>
             )}
-            <button
-              type="button"
-              onClick={handleAdd}
-              disabled={!canAdd}
-              className="btn-pop text-sm"
-              style={
-                !canAdd
-                  ? {
-                      // Same "locked" language as the disabled fields at checkout:
-                      // muted tan fill, dashed border, muted text, no pop shadow.
-                      backgroundColor: "var(--border)",
-                      color: "var(--ash)",
-                      border: "2px dashed var(--stone)",
-                      boxShadow: "none",
-                      cursor: "not-allowed",
-                    }
-                  : undefined
-              }
-            >
-              {justAdded ? "Added ✓" : soldOut ? "Out of stock" : "Add"}
-            </button>
-            {/* "Added ✓" is only seen; this says it to screen readers too */}
-            <span className="sr-only" aria-live="polite">{justAdded ? `${product.name} added to cart` : ""}</span>
+            {available ? (
+              <Button
+                kind="small"
+                disabled={isAllTaken}
+                aria-label={`Add ${name}`}
+                onClick={() => {
+                  add({ variationId: size.id, sugarFree: style === "either" ? sugarFree : null, build: null, name });
+                  setAdded((n) => n + 1);
+                }}
+              >
+                {added ? "Added ✓" : "Add"}
+              </Button>
+            ) : (
+              <Button look="locked" kind="small" disabled>
+                Out of stock
+              </Button>
+            )}
+            <span className="sr-only" aria-live="polite">
+              {added ? `${name} added to cart` : ""}
+            </span>
           </div>
         </div>
+        {isAllTaken && (
+          <div className="text-right">
+            <WhyFull />
+          </div>
+        )}
       </div>
-    </div>
+    </Card>
   );
 }

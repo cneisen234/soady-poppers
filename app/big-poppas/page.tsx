@@ -1,277 +1,189 @@
-import type { Metadata } from 'next';
-import Link from 'next/link';
-import Image from 'next/image';
-import { shop, bigPoppa } from '@/lib/shop';
-import {
-  Drips,
-  Splat,
-  SprayArrow,
-  Star,
-  Cassette,
-  Crown,
-  TapedPhoto,
-  vars,
-} from '@/components/bp-graffiti';
+import type { Metadata } from "next";
+import Image from "next/image";
+import { Flyer, Glow, Spray, Stickers, Throw, Wall, WallTitle } from "@/components/BigPoppa";
+import { Button } from "@/components/Button";
+import { bigPoppa } from "@/lib/big-poppa";
+import { shop } from "@/lib/soady-poppers";
 
 export const metadata: Metadata = {
-  title: "Big Poppa's Kettle Corn — Fresh Batch, Big Flavor | Soady Poppers, Fairview MI",
+  title: { absolute: "Big Poppa's Kettle Corn — Fresh Batch, Big Flavor | Soady Poppers, Fairview MI" },
   description:
     "Big Poppa's Kettle Corn — Soady Poppers' popcorn sub-brand. Fresh-batch, hand-bagged kettle corn with an attitude: Original Kettle, Caramel Apple, Choco Cherry, Big Apple and the premium Elite Eats collection. Popped fresh in Fairview, Michigan.",
 };
 
-// Neon token per flavor color — drives fill, block-shadow + glow so each flavor
-// card gets its own tag color.
-const NEON: Record<string, { fill: string; shadow: string; glow: string }> = {
-  cyan: { fill: 'var(--bp-cyan)', shadow: 'var(--bp-pink)', glow: 'rgba(47,227,240,0.55)' },
-  lime: { fill: 'var(--bp-lime)', shadow: 'var(--bp-purple)', glow: 'rgba(180,245,42,0.5)' },
-  pink: { fill: 'var(--bp-pink)', shadow: 'var(--bp-cyan)', glow: 'rgba(255,47,146,0.6)' },
-  purple: { fill: 'var(--bp-purple)', shadow: 'var(--bp-lime)', glow: 'rgba(162,92,255,0.6)' },
-  yellow: { fill: 'var(--bp-yellow)', shadow: 'var(--bp-pink)', glow: 'rgba(242,229,32,0.55)' },
-};
-
-// Fixed rotations so the sticker wall looks hand-slapped but stays stable
-// between server + client renders (no hydration mismatch).
-const STICKER_ROT = [-5, 4, -3, 6, -6, 3, -4, 5, -2];
+const HALF = "(min-width: 1024px) 50vw, 100vw";
+const QUARTER = "(min-width: 1024px) 25vw, 50vw";
+const WALL_PHOTOS = [
+  { src: "/popcorn2.webp", alt: "Big Poppa's flavor lineup on the shop shelf", width: 2048, height: 1536, sizes: HALF, tilted: -2, shape: "aspect-4/3 lg:aspect-16/10", className: "col-span-2" },
+  { src: "/popcorn1.webp", alt: "Hand-bagged kettle corn stacked on the brick shelf", width: 2048, height: 1536, sizes: HALF, tilted: 2, shape: "aspect-4/3", className: "lg:col-span-2" },
+  { src: "/popcorn3.webp", alt: "Close-up of green caramel-apple kettle corn", width: 1536, height: 2048, sizes: QUARTER, tilted: -3, shape: "aspect-square", className: "mt-2" },
+  { src: "/popcorn4.webp", alt: "Close-up of electric-blue candied kettle corn", width: 1320, height: 1914, sizes: QUARTER, tilted: 3, shape: "aspect-square", className: "mt-2" },
+  { src: "/popcorn5.webp", alt: "Close-up of deep-red cherry kettle corn", width: 1536, height: 2048, sizes: QUARTER, tilted: 2, shape: "aspect-square", className: "mt-2" },
+  { src: "/popcorn6.webp", alt: "Close-up of red, white and blue Bomb Pop kettle corn", width: 1820, height: 2048, sizes: QUARTER, tilted: -2, shape: "aspect-square", className: "mt-2" },
+];
 
 export default function BigPoppasPage() {
+  const { elite } = bigPoppa;
   return (
     <div className="bp-scope">
-      {/* ============================ HERO ============================ */}
-      <section className="relative overflow-hidden bp-brick">
-        <div className="absolute inset-0 bp-spray opacity-90" />
-        {/* neon spotlights bleeding through the wall */}
-        <div className="bp-glow absolute -top-24 -left-24 w-[420px] h-[420px]" style={{ background: 'var(--bp-pink)' }} />
-        <div className="bp-glow absolute top-1/3 -right-28 w-[460px] h-[460px]" style={{ background: 'var(--bp-cyan)' }} />
-        <div className="absolute inset-0" style={{ background: 'linear-gradient(180deg, rgba(10,10,12,0.35) 0%, rgba(10,10,12,0.9) 100%)' }} />
-
-        {/* thrown splatter — flung across the wall in the brand's neon colors */}
-        <Splat className="absolute top-[12%] right-[7%] w-40 opacity-80 rotate-12" color="var(--bp-pink)" />
-        <Splat className="absolute bottom-[14%] left-[4%] w-28 opacity-70 -rotate-12" color="var(--bp-cyan)" />
-        <Splat className="absolute top-[30%] left-[9%] w-24 opacity-70 rotate-[200deg]" color="var(--bp-lime)" />
-        <Splat className="absolute bottom-[24%] right-[12%] w-32 opacity-70 -rotate-45" color="var(--bp-yellow)" />
-
-        <div className="container mx-auto px-4 relative">
-          <div className="grid lg:grid-cols-2 gap-10 items-center py-20 md:py-28">
-            {/* Copy */}
-            <div className="text-center lg:text-left">
-
-              <h1 className="mt-6 flex flex-col items-center lg:items-start">
-                <span className="bp-throw bp-throw-hero text-6xl md:text-8xl" style={vars({ '--bp-fill': 'var(--bp-cyan)', '--bp-shadow': 'var(--bp-purple)' })}>
-                  Big Poppa&rsquo;s
-                </span>
-                <span className="bp-throw text-5xl md:text-7xl bp-tilt-r mt-2" style={vars({ '--bp-fill': 'var(--bp-pink)', '--bp-shadow': 'var(--bp-lime)' })}>
-                  Kettle Corn
-                </span>
-              </h1>
-
-              <p className="mt-6 bp-tag text-2xl md:text-3xl bp-neon-lime">{bigPoppa.tagline}</p>
-
-              <div className="mt-12 flex flex-col sm:flex-row gap-3 justify-center lg:justify-start items-center">
-                <div className="relative">
-                  <a href="#flavors" className="bp-btn">See the Flavors</a>
-                  <SprayArrow className="hidden sm:block absolute -right-14 -top-8 w-14 rotate-[8deg]" color="var(--bp-lime)" />
-                </div>
-                <Link href="/visit" className="bp-btn bp-btn-ghost">Find Us at the Shop</Link>
-              </div>
-            </div>
-
-            {/* Neon logo — already black-backed, glows straight into the wall */}
-            <div className="relative flex justify-center">
-              <div
-                className="absolute w-[300px] h-[300px] md:w-[400px] md:h-[400px] bp-glow"
-                style={{ background: 'radial-gradient(circle, var(--bp-pink) 0%, transparent 65%)', opacity: 0.55 }}
-              />
-              <div className="bp-flicker relative">
-                <Image
-                  src="/poppas-logo.webp"
-                  alt="Big Poppa's Kettle Corn neon graffiti logo"
-                  width={500}
-                  height={500}
-                  loading="eager"
-                  className="w-64 h-64 md:w-[24rem] md:h-[24rem] object-contain rounded-full"
-                  style={{ filter: 'drop-shadow(0 0 34px rgba(47,227,240,0.35))' }}
-                />
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ========================= FLAVORS ========================= */}
-      <section id="flavors" className="relative overflow-hidden bp-concrete scroll-mt-20">
-        <div className="absolute inset-0 bp-spray opacity-60" />
-        {/* pink paint dripping in from the top edge */}
-        <Drips className="absolute top-0 left-0 w-full" color="var(--bp-pink)" />
-        <Splat className="absolute top-[30%] -right-6 w-40 opacity-40 rotate-45" color="var(--bp-lime)" />
-        <Splat className="absolute top-[62%] -left-8 w-32 opacity-35 -rotate-[20deg]" color="var(--bp-purple)" />
-        <Splat className="absolute bottom-[6%] right-[14%] w-24 opacity-35 rotate-[160deg]" color="var(--bp-yellow)" />
-        <Splat className="absolute top-[8%] left-[38%] w-20 opacity-25 rotate-[80deg]" color="var(--bp-cyan)" />
-
-        <div className="container mx-auto px-4 pt-28 pb-20 md:pt-32 md:pb-24 relative">
-          <div className="text-center mb-14 flex flex-col items-center">
-            <span className="bp-swipe bp-graffiti text-lg tracking-[0.12em]" style={vars({ color: '#0a0a0c', '--bp-swipe-color': 'var(--bp-lime)' })}>
-              The Lineup
-            </span>
-            <h2 className="bp-throw text-5xl md:text-7xl mt-4" style={vars({ '--bp-fill': 'var(--bp-bone)', '--bp-shadow': 'var(--bp-pink)' })}>
-              Pick Your Bag
-            </h2>
-          </div>
-
-          <div className="flex flex-wrap justify-center items-center gap-3.5 md:gap-5 max-w-4xl mx-auto">
-            {bigPoppa.flavors.map((f, i) => (
-              <span
-                key={f.name}
-                className="bp-sticker"
-                style={{ backgroundColor: NEON[f.color].fill, transform: `rotate(${STICKER_ROT[i % STICKER_ROT.length]}deg)` }}
-              >
-                {f.name}
-              </span>
-            ))}
-            <span
-              className="bp-sticker"
-              style={{ backgroundColor: 'var(--bp-gold)', transform: `rotate(${STICKER_ROT[bigPoppa.flavors.length % STICKER_ROT.length]}deg)` }}
-            >
-              Elite Eats
-            </span>
-          </div>
-        </div>
-      </section>
-
-      {/* ==================== KETTLE GALLERY ==================== */}
-      <section className="relative overflow-hidden bp-brick">
-        <div className="absolute inset-0" style={{ backgroundColor: 'rgba(10,10,12,0.74)' }} />
-        <Drips className="absolute top-0 left-0 w-full" color="var(--bp-cyan)" />
-        <Splat className="absolute top-[26%] -left-8 w-36 opacity-30 rotate-[70deg]" color="var(--bp-pink)" />
-        <Splat className="absolute bottom-[8%] right-[3%] w-28 opacity-30 -rotate-[15deg]" color="var(--bp-yellow)" />
-
-        <div className="container mx-auto px-4 pt-28 pb-20 md:pt-32 md:pb-24 relative">
-          <div className="text-center mb-14 flex flex-col items-center">
-            <span className="inline-flex items-center gap-3">
-              <Cassette className="w-12 opacity-80" color="var(--bp-cyan)" />
-              <span className="bp-swipe bp-graffiti text-lg tracking-[0.12em]" style={vars({ color: '#0a0a0c', '--bp-swipe-color': 'var(--bp-cyan)' })}>
-                Straight From The Kettle
-              </span>
-            </span>
-            <h2 className="bp-throw text-4xl md:text-6xl mt-4" style={vars({ '--bp-fill': 'var(--bp-cyan)', '--bp-shadow': 'var(--bp-pink)' })}>
-              Popped Fresh, Bagged By Hand
-            </h2>
-          </div>
-
-          {/* taped-up flyers on the brick wall */}
-          <div className="grid grid-cols-2 lg:grid-cols-12 gap-5 items-start">
-            <TapedPhoto rotate={-2} className="col-span-2 lg:col-span-6">
-              <GalleryFrame src="/popcorn2.webp" alt="Big Poppa's flavor lineup on the shop shelf" ratio="lg:aspect-[16/10] aspect-[4/3]" />
-            </TapedPhoto>
-            <TapedPhoto rotate={2} className="lg:col-span-6">
-              <GalleryFrame src="/popcorn1.webp" alt="Hand-bagged kettle corn stacked on the brick shelf" ratio="aspect-[4/3]" />
-            </TapedPhoto>
-            <TapedPhoto rotate={-3} className="lg:col-span-3 mt-2">
-              <GalleryFrame src="/popcorn3.webp" alt="Close-up of green caramel-apple kettle corn" ratio="aspect-square" />
-            </TapedPhoto>
-            <TapedPhoto rotate={3} className="lg:col-span-3 mt-2">
-              <GalleryFrame src="/popcorn4.webp" alt="Close-up of electric-blue candied kettle corn" ratio="aspect-square" />
-            </TapedPhoto>
-            <TapedPhoto rotate={2} className="lg:col-span-3 mt-2">
-              <GalleryFrame src="/popcorn5.webp" alt="Close-up of deep-red cherry kettle corn" ratio="aspect-square" />
-            </TapedPhoto>
-            <TapedPhoto rotate={-2} className="lg:col-span-3 mt-2">
-              <GalleryFrame src="/popcorn6.webp" alt="Close-up of red, white and blue Bomb Pop kettle corn" ratio="aspect-square" />
-            </TapedPhoto>
-          </div>
-        </div>
-      </section>
-
-      {/* =================== ELITE EATS (black + gold) =================== */}
-      <section className="relative overflow-hidden" style={{ backgroundColor: '#0c0a06' }}>
-        <Drips className="absolute top-0 left-0 w-full" color="var(--bp-gold)" />
-        <div
-          className="absolute inset-0 opacity-60"
-          style={{ background: 'radial-gradient(60% 60% at 70% 30%, rgba(216,180,90,0.18) 0%, transparent 70%)' }}
-        />
-        <Splat className="absolute top-[20%] left-[4%] w-28 opacity-25 rotate-[120deg]" color="var(--bp-gold)" />
-        <Splat className="absolute bottom-[12%] right-[6%] w-24 opacity-20 -rotate-[40deg]" color="var(--bp-yellow)" />
-        <div className="container mx-auto px-4 pt-28 pb-20 md:pt-32 md:pb-24 relative">
-          <div className="grid lg:grid-cols-2 gap-12 items-center">
-            <div className="order-2 lg:order-1">
-              <Crown className="w-14 mb-4" color="var(--bp-gold)" />
-              <h2
-                className="bp-throw text-6xl md:text-8xl mt-5"
-                style={vars({ '--bp-fill': 'var(--bp-gold)', '--bp-shadow': '#1c1405' })}
-              >
-                {bigPoppa.elite.name}
-              </h2>
-              <p className="bp-tag text-xl md:text-2xl mt-4" style={{ color: 'var(--bp-gold-soft)' }}>
-                {bigPoppa.elite.tagline}
-              </p>
-              <p className="mt-5 text-base md:text-lg max-w-md" style={{ color: 'var(--bp-bone)', opacity: 0.82 }}>
-                {bigPoppa.elite.desc}
-              </p>
-              <div className="mt-8">
-                <Link href="/visit" className="bp-btn bp-btn-gold">Grab a Bag In-Store</Link>
-              </div>
-            </div>
-
-            <div className="order-1 lg:order-2 flex justify-center">
+      <Wall
+        ground="brick"
+        overspray="opacity-90"
+        splats={[
+          ["pink", "top-[12%] right-[7%] w-40 rotate-12 opacity-80"],
+          ["cyan", "bottom-[14%] left-[4%] w-28 -rotate-12 opacity-70"],
+          ["lime", "top-[30%] left-[9%] w-24 rotate-200 opacity-70"],
+          ["yellow", "right-[12%] bottom-[24%] w-32 -rotate-45 opacity-70"],
+        ]}
+        behind={
+          <>
+            <Glow neon="pink" at="-top-24 -left-24 size-105" />
+            <Glow neon="cyan" at="top-1/3 -right-28 size-115" />
+            <div className="bp-dusk" />
+          </>
+        }
+      >
+        <div className="grid items-center gap-10 lg:grid-cols-2">
+          <div className="flex flex-col items-center text-center lg:items-start lg:text-left">
+            <h1 className="mt-6 flex flex-col items-center gap-2 lg:items-start">
+              <Throw look="name" neon="cyan" behind="purple">
+                Big Poppa’s
+              </Throw>
+              <Throw look="under" neon="pink" behind="lime">
+                Kettle Corn
+              </Throw>
+            </h1>
+            <p className="bp-tag bp-tag-lime mt-6 text-2xl md:text-3xl">{bigPoppa.tagline}</p>
+            <div className="mt-12 flex flex-col items-center gap-3 sm:flex-row">
               <div className="relative">
-                <Star className="absolute -top-5 -left-4 w-8 z-10" color="var(--bp-gold)" />
-                <div className="absolute -inset-3 rounded-[1.75rem] rotate-2" style={{ border: '1.5px solid rgba(216,180,90,0.45)' }} />
-                <Image
-                  src="/elite-eats.webp"
-                  alt="Big Poppa's Elite Eats premium popcorn collection in kraft bags with black-and-gold labels"
-                  width={900}
-                  height={1100}
-                  className="relative w-full max-w-sm rounded-[1.5rem] object-cover -rotate-1"
-                  style={{ boxShadow: '0 24px 60px -20px rgba(216,180,90,0.55)' }}
-                />
+                <Button look="neon" href="#flavors">
+                  See the Flavors
+                </Button>
+                <Spray what="arrow" neon="lime" at="absolute -top-8 -right-14 hidden w-14 rotate-8 sm:block" />
               </div>
+              <Button look="neonLine" href="/visit">
+                Find Us at the Shop
+              </Button>
+            </div>
+          </div>
+          <div className="relative flex justify-center">
+            <Glow soft neon="pink" strong={0.55} at="size-75 md:size-100" />
+            <div className="relative">
+              <Image src="/poppas-logo.webp" alt="Big Poppa's Kettle Corn neon graffiti logo" width={500} height={500} sizes="(min-width: 768px) 384px, 256px" loading="eager" className="bp-logo size-64 rounded-full object-contain md:size-96" />
             </div>
           </div>
         </div>
-      </section>
+      </Wall>
 
-      {/* ======================= FIND US / CTA ======================= */}
-      <section className="relative overflow-hidden bp-concrete">
-        <div className="absolute inset-0 bp-spray opacity-70" />
-        <Drips className="absolute top-0 left-0 w-full" color="var(--bp-lime)" />
-        <div className="bp-glow absolute -bottom-24 left-1/3 w-[460px] h-[300px]" style={{ background: 'var(--bp-pink)', opacity: 0.4 }} />
-        <Splat className="absolute top-[22%] left-[8%] w-24 opacity-50 -rotate-12" color="var(--bp-cyan)" />
-        <Splat className="absolute bottom-[16%] right-[10%] w-28 opacity-50 rotate-12" color="var(--bp-pink)" />
-        <Splat className="absolute top-[30%] right-[14%] w-20 opacity-40 rotate-[200deg]" color="var(--bp-yellow)" />
-
-        <div className="container mx-auto px-4 pt-28 pb-20 md:pt-32 md:pb-24 text-center relative">
-          <span className="bp-swipe bp-graffiti text-lg tracking-[0.12em]" style={vars({ color: '#0a0a0c', '--bp-swipe-color': 'var(--bp-lime)' })}>
-            Now Popping
-          </span>
-          <h2 className="bp-throw text-5xl md:text-7xl mt-4" style={vars({ '--bp-fill': 'var(--bp-bone)', '--bp-shadow': 'var(--bp-cyan)' })}>
-            Get It At Soady Poppers
-          </h2>
-          <p className="mt-6 max-w-xl mx-auto text-base md:text-lg" style={{ color: 'var(--bp-bone)', opacity: 0.85 }}>
-            Big Poppa&rsquo;s is popped fresh and hand-bagged at the Soady Poppers shop in {shop.town}.
-            Swing by, grab a bag, and see which flavor&rsquo;s dropping today.
-          </p>
-          <div className="mt-9 flex flex-col sm:flex-row gap-3 justify-center items-center">
-            <Link href="/visit" className="bp-btn">Hours &amp; Directions</Link>
-            <a href={bigPoppa.facebook} target="_blank" rel="noopener noreferrer" className="bp-btn bp-btn-ghost">
-              Follow Us on Facebook
-            </a>
+      <Wall
+        id="flavors"
+        ground="concrete"
+        overspray="opacity-60"
+        drips="pink"
+        splats={[
+          ["lime", "top-[30%] -right-6 w-40 rotate-45 opacity-40"],
+          ["purple", "top-[62%] -left-8 w-32 -rotate-20 opacity-35"],
+          ["yellow", "right-[14%] bottom-[6%] w-24 rotate-160 opacity-35"],
+          ["cyan", "top-[8%] left-[38%] w-20 rotate-80 opacity-25"],
+        ]}
+      >
+        <div className="text-center">
+          <WallTitle label="The Lineup" neon="lime" look="big" behind="pink">
+            Pick Your Bag
+          </WallTitle>
+          <div className="mx-auto mt-14 flex max-w-4xl flex-wrap items-center justify-center gap-3.5 md:gap-5">
+            <Stickers flavors={[...bigPoppa.flavors, { name: elite.name, color: "gold" }]} />
           </div>
-          <p className="mt-10 bp-tag text-2xl bp-neon-pink">Fresh Batch. Big Flavor.</p>
         </div>
-      </section>
-    </div>
-  );
-}
+      </Wall>
 
-// A single taped photo frame — fixed-ratio box with a chunky white flyer border.
-function GalleryFrame({ src, alt, ratio }: { src: string; alt: string; ratio: string }) {
-  return (
-    <div
-      className="relative overflow-hidden"
-      style={{ border: '5px solid var(--bp-bone)', borderRadius: '8px', boxShadow: '0 18px 38px -16px rgba(0,0,0,0.8)' }}
-    >
-      <div className={`relative w-full ${ratio}`}>
-        <Image src={src} alt={alt} fill className="object-cover" sizes="(max-width: 1024px) 50vw, 40vw" />
-      </div>
+      <Wall
+        ground="brick"
+        dim
+        drips="cyan"
+        splats={[
+          ["pink", "top-[26%] -left-8 w-36 rotate-70 opacity-30"],
+          ["yellow", "right-[3%] bottom-[8%] w-28 -rotate-15 opacity-30"],
+        ]}
+      >
+        <div className="mb-14 text-center">
+          <WallTitle label="Straight From The Kettle" neon="cyan" beside={<Spray what="cassette" neon="cyan" at="w-12 opacity-80" />} look="long" behind="pink">
+            Popped Fresh, Bagged By Hand
+          </WallTitle>
+        </div>
+        <div className="grid grid-cols-2 items-start gap-5 lg:grid-cols-4">
+          {WALL_PHOTOS.map((photo) => (
+            <Flyer key={photo.src} {...photo} />
+          ))}
+        </div>
+      </Wall>
+
+      <Wall
+        ground="gold"
+        drips="gold"
+        splats={[
+          ["gold", "top-[20%] left-[4%] w-28 rotate-120 opacity-25"],
+          ["yellow", "right-[6%] bottom-[12%] w-24 -rotate-40 opacity-20"],
+        ]}
+      >
+        <div className="grid items-center gap-12 lg:grid-cols-2">
+          <div className="order-2 lg:order-1">
+            <Spray what="crown" neon="gold" at="mb-9 w-14" />
+            <h2>
+              <Throw look="elite" behind="dark">
+                {elite.name}
+              </Throw>
+            </h2>
+            <p className="bp-tag bp-tag-gold mt-4 text-xl md:text-2xl">{elite.tagline}</p>
+            <p className="bp-words mt-5 mb-8 max-w-md md:text-lg">{elite.desc}</p>
+            <Button look="gold" href="/visit">
+              Grab a Bag In-Store
+            </Button>
+          </div>
+          <div className="relative order-1 mx-auto w-full max-w-sm lg:order-2">
+            <Spray what="star" neon="gold" at="absolute -top-5 -left-4 z-10 w-8" />
+            <div className="bp-gold-line absolute -inset-3 rotate-2 rounded-[1.75rem]" />
+            <Image
+              src="/elite-eats.webp"
+              alt="Big Poppa's Elite Eats premium popcorn collection in kraft bags with black-and-gold labels"
+              width={1536}
+              height={2048}
+              sizes="(min-width: 416px) 384px, 92vw"
+              className="bp-gold-photo relative w-full -rotate-1 object-cover"
+            />
+          </div>
+        </div>
+      </Wall>
+
+      <Wall
+        ground="concrete"
+        overspray="opacity-70"
+        drips="lime"
+        splats={[
+          ["cyan", "top-[22%] left-[8%] w-24 -rotate-12 opacity-50"],
+          ["pink", "right-[10%] bottom-[16%] w-28 rotate-12 opacity-50"],
+          ["yellow", "top-[30%] right-[14%] w-20 rotate-200 opacity-40"],
+        ]}
+        behind={<Glow neon="pink" strong={0.4} at="-bottom-24 left-1/3 h-75 w-115" />}
+      >
+        <div className="text-center">
+          <WallTitle label="Now Popping" neon="lime" look="big" behind="cyan">
+            Get It At Soady Poppers
+          </WallTitle>
+          <p className="bp-words mx-auto mt-6 max-w-xl md:text-lg">
+            Big Poppa’s is popped fresh and hand-bagged at the Soady Poppers shop in {shop.town}. Swing by, grab a bag, and see which flavor’s dropping today.
+          </p>
+          <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
+            <Button look="neon" href="/visit">
+              Hours & Directions
+            </Button>
+            <Button look="neonLine" href={bigPoppa.facebook}>
+              Follow Us on Facebook
+            </Button>
+          </div>
+          <p className="bp-tag bp-tag-pink mt-10 text-2xl">{bigPoppa.tagline}</p>
+        </div>
+      </Wall>
     </div>
   );
 }

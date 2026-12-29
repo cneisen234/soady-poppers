@@ -1,17 +1,17 @@
-// Google's required notice wherever reCAPTCHA protects a form; it stands in for
-// the floating badge, which is hidden (globals.css) so it never covers the page.
+import { TextLink } from "./Button";
 
+/** Google's required notice where reCAPTCHA protects a form, in place of its floating badge (hidden in globals.css). */
 export function RecaptchaNote() {
   return (
     <>
-      Protected by reCAPTCHA. The Google{' '}
-      <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer" className="underline">
+      Protected by reCAPTCHA. The Google{" "}
+      <TextLink look="underlined" href="https://policies.google.com/privacy">
         Privacy Policy
-      </a>{' '}
-      and{' '}
-      <a href="https://policies.google.com/terms" target="_blank" rel="noopener noreferrer" className="underline">
+      </TextLink>{" "}
+      and{" "}
+      <TextLink look="underlined" href="https://policies.google.com/terms">
         Terms of Service
-      </a>{' '}
+      </TextLink>{" "}
       apply.
     </>
   );

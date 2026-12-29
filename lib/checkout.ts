@@ -1,711 +1,294 @@
-// Server-side checkout — prices, validates, and taxes against OUR Postgres data,
-// charges the card via Square Payments (payments only, no Square catalog/order),
-// then persists the order and decrements inventory. Server-only.
-//
-// Money is never trusted from the client: totals are recomputed here from DB
-// prices + the shop's tax/fee settings.
+// Checkout: priced and checked against the shop in the database (never trusting the browser's money), saved, then charged,
+// then told to the shop and the customer.
 
-import { and, eq, gte, inArray, sql } from "drizzle-orm";
-import { square, locationId } from "@/lib/square";
-import { db } from "@/lib/db";
-import {
-  products,
-  variations,
-  orders,
-  orderItems,
-  payments,
-  type DeliveryAddress,
-} from "@/lib/db/schema";
-import { getSettings, deliveryFeeCents, type Settings } from "@/lib/settings";
-import { discountBpsForEmail } from "@/lib/discounts";
-import { couponForCode, normalizeCode, type CouponMatch } from "@/lib/coupons";
-import {
-  getCustomDrink,
-  getRecipeContexts,
-  CUSTOM_PRODUCT_ID,
-  type RecipeContext,
-} from "@/lib/custom-drink";
-import type { CustomConfig, CustomDrinkData } from "@/lib/custom-drink-types";
-import { notifyNewOrder } from "@/lib/notifications";
-import { notifyChange } from "@/lib/pilot-light";
-import { isMethodAvailable, type FulfillmentMethod } from "@/lib/fulfillment";
-import { deliveryOpenNow, deliveryWindowToday } from "@/lib/status";
-import { bestDiscount, loadLiveDiscounts, type LiveDiscount } from "@/lib/product-discounts";
+import "server-only";
+import { after } from "next/server";
+import { and, asc, eq, sql } from "drizzle-orm";
+import { db, type Reader } from "@/lib/db";
+import { orderItems, orders, payments, products, variations } from "@/lib/db/schema";
+import { deliveryState, SECOND } from "@/lib/dates";
+import { BAD_COUPON, deliveryNote, type OrderDetails, orderProblems, typed } from "@/lib/details";
+import { discountsFor } from "@/lib/discounts";
+import type { Build } from "@/lib/drinks";
+import { DELIVERY_STATE, type FulfillmentMethod } from "@/lib/fulfillment";
+import { formatCents } from "@/lib/money";
+import { notifyNewOrder, notifyUnclearPayment, type OrderNotice } from "@/lib/notifications";
+import { chargeWithSquare, notifyChange, type SquareCharge } from "@/lib/pilot-light";
+import { allDrinks, type CartLine, computeOrder, normalizeCode, type PricedLine, priceLine, type Shop, shortOn } from "@/lib/pricing";
+import type { Refused } from "@/lib/refuse";
+import { getShop } from "@/lib/shop";
+import { squareAccount } from "@/lib/square";
 
-export type { DeliveryAddress };
-export type CheckoutLine = { variationId: string; qty: number; custom?: CustomConfig };
-export type Customer = { name: string; email?: string; phone?: string; note?: string };
-export type Fulfillment = { method: FulfillmentMethod; address?: DeliveryAddress };
+const START_OVER = "Refresh the page and place your order again.";
+const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 
-export type OrderTotals = {
-  subtotalCents: number;
-  discountCents: number;
-  taxCents: number;
-  feeCents: number;
+/** What the browser sends. Nothing in it is taken as true. */
+export type CheckoutInput = OrderDetails & {
+  /** The order's id: the same until it has a clear answer, so a second press is the same order. */
+  id: string;
+  lines: CartLine[];
+  method: FulfillmentMethod;
+  /** The card, from Square's own form. */
+  sourceId: string;
+  couponCode: string;
+  /** The total on the page when the button was pressed. Only compared, never charged. */
   totalCents: number;
 };
 
-/** The discount inputs for an order: the vendor rate (from the email) and any
- * matched coupon, plus whether an entered code was recognized (null when none
- * was tried — lets the UI show an "invalid code" hint). The cents are worked out
- * later from the subtotal, since a coupon may be percent- or dollar-based. */
-type DiscountResolution = {
-  vendorBps: number;
-  coupon: CouponMatch | null;
-  couponValid: boolean | null;
-};
-
-/** Look up the vendor rate (from the email) and any coupon (from the code). */
-async function resolveDiscount(
-  email?: string | null,
-  couponCode?: string | null,
-): Promise<DiscountResolution> {
-  const [vendorBps, coupon] = await Promise.all([
-    discountBpsForEmail(email),
-    couponForCode(couponCode),
-  ]);
-  return {
-    vendorBps,
-    coupon,
-    couponValid: normalizeCode(couponCode) ? coupon != null : null,
-  };
-}
-
-/** The discount off a given subtotal in cents, and the coupon code that produced
- * it (null when a vendor rate or nothing did). A coupon and a vendor rate don't
- * stack — the customer gets the better of the two; a tie goes to the coupon
- * since the customer explicitly entered it. */
-function applyDiscount(
-  subtotal: number,
-  d: DiscountResolution,
-): { discountCents: number; appliedCouponCode: string | null } {
-  const vendorCents = Math.round((subtotal * d.vendorBps) / 10000);
-  const couponCents = d.coupon
-    ? d.coupon.kind === "fixed"
-      ? Math.min(subtotal, d.coupon.amountCents)
-      : Math.round((subtotal * d.coupon.bps) / 10000)
-    : 0;
-  const useCoupon = couponCents > 0 && couponCents >= vendorCents;
-  return {
-    discountCents: Math.min(subtotal, Math.max(vendorCents, couponCents)),
-    appliedCouponCode: useCoupon ? d.coupon!.code : null,
-  };
-}
-
-export type ValidationResult =
-  | { ok: true }
-  | { ok: false; problems: string[]; soldOut: string[]; paused?: boolean };
-
-const PAUSED_FALLBACK = "Online ordering is temporarily unavailable, check back soon!";
-
-/** Thrown when inventory/availability/pause changes between cart and charge. */
-export class SoldOutError extends Error {
-  problems: string[];
-  soldOut: string[];
-  paused: boolean;
-  constructor(problems: string[], soldOut: string[], paused = false) {
-    super(problems.join(" "));
-    this.name = "SoldOutError";
-    this.problems = problems;
-    this.soldOut = soldOut;
-    this.paused = paused;
+/** Nothing was saved or charged. */
+export class OrderRefused extends Error {
+  constructor(
+    message: string,
+    readonly more: Pick<Refused, "problems" | "refresh" | "paused"> = {},
+  ) {
+    super(message);
   }
 }
 
-type LineRow = {
-  vId: string;
-  vName: string;
-  price: number;
-  vAvail: boolean;
-  vSold: boolean;
-  pId: string;
-  pName: string;
-  /** The product's category (product discounts can target a whole category). */
-  categoryId: string | null;
-  pAvail: boolean;
-  pHidden: boolean;
-  taxRateBps: number | null;
-  track: boolean;
-  stock: number;
-};
-
-async function queryLineRows(lines: CheckoutLine[]): Promise<Map<string, LineRow>> {
-  const ids = lines.map((l) => l.variationId);
-  if (ids.length === 0) return new Map();
-  const rows = await db
-    .select({
-      vId: variations.id,
-      vName: variations.name,
-      price: variations.priceCents,
-      vAvail: variations.available,
-      vSold: variations.soldOut,
-      pId: products.id,
-      pName: products.name,
-      categoryId: products.categoryId,
-      pAvail: products.available,
-      pHidden: products.hidden,
-      taxRateBps: products.taxRateBps,
-      track: products.trackInventory,
-      stock: products.stock,
-    })
-    .from(variations)
-    .innerJoin(products, eq(variations.productId, products.id))
-    .where(inArray(variations.id, ids));
-  return new Map(rows.map((r) => [r.vId, r]));
+/** The money may have been taken. The same order sent again tells, and never charges twice. */
+export class PaymentUnclear extends Error {
+  constructor() {
+    super("We couldn't tell if your payment went through. Press the button again: you won't be charged twice. If it did go through, you'll also get an email.");
+  }
 }
 
-/** Recipe contexts for any "Customize this drink" lines (keyed by product id).
- * Empty when no line carries a recipeProductId. */
-function loadRecipeContexts(lines: CheckoutLine[]): Promise<Map<string, RecipeContext>> {
-  const ids = lines
-    .map((l) => l.custom?.recipeProductId)
-    .filter((x): x is string => !!x);
-  return ids.length ? getRecipeContexts(ids) : Promise.resolve(new Map());
-}
+type Sent<T> = { [K in keyof T]?: unknown } | null | undefined;
 
-/** Re-check the cart against live DB data, the kill switch, and inventory. */
-export async function validateLines(lines: CheckoutLine[]): Promise<ValidationResult> {
-  const s = await getSettings();
-  if (!s.acceptingOrders) {
-    return {
-      ok: false,
-      problems: [s.pausedMessage || PAUSED_FALLBACK],
-      soldOut: [],
-      paused: true,
-    };
-  }
-  if (lines.length === 0) {
-    return { ok: false, problems: ["Your cart is empty."], soldOut: [] };
-  }
+const ids = (v: unknown) => [...new Set(Array.isArray(v) ? v.map(typed) : [])];
 
-  const rows = await queryLineRows(lines);
-  const problems: string[] = [];
-  const soldOut = new Set<string>();
-  const wantByProduct = new Map<string, number>();
-
-  for (const line of lines) {
-    const r = rows.get(line.variationId);
-    if (!r) {
-      problems.push("An item in your cart is no longer available.");
-      soldOut.add(line.variationId);
-      continue;
-    }
-    if (!Number.isInteger(line.qty) || line.qty <= 0) {
-      problems.push("An item has an invalid quantity.");
-      continue;
-    }
-    if (!r.vAvail || r.vSold || !r.pAvail || r.pHidden) {
-      problems.push(`${r.pName} (${r.vName}) is sold out.`);
-      soldOut.add(line.variationId);
-      continue;
-    }
-    wantByProduct.set(r.pId, (wantByProduct.get(r.pId) ?? 0) + line.qty);
-  }
-
-  // Inventory: a tracked product can't fulfil more than its stock.
-  for (const line of lines) {
-    const r = rows.get(line.variationId);
-    if (!r || !r.track || soldOut.has(line.variationId)) continue;
-    if ((wantByProduct.get(r.pId) ?? 0) > r.stock) {
-      problems.push(`${r.pName} is sold out.`);
-      soldOut.add(line.variationId);
-    }
-  }
-
-  // Custom drinks: the build must be valid against the live options + settings,
-  // and only the custom product may carry a build.
-  const touchesCustom = lines.some(
-    (l) => l.custom || rows.get(l.variationId)?.pId === CUSTOM_PRODUCT_ID,
-  );
-  if (touchesCustom) {
-    const [customData, recipes] = await Promise.all([
-      getCustomDrink(),
-      loadRecipeContexts(lines),
-    ]);
-    for (const line of lines) {
-      const r = rows.get(line.variationId);
-      if (!r || soldOut.has(line.variationId)) continue;
-      const isBuildYourOwn = r.pId === CUSTOM_PRODUCT_ID;
-      const rc = line.custom?.recipeProductId;
-      // Build-your-own carries a build on the custom product; a customized menu
-      // item carries one on its OWN variation (recipeProductId must be that item).
-      const customizable = isBuildYourOwn || (!!rc && rc === r.pId);
-      if (isBuildYourOwn && !line.custom) {
-        problems.push("A custom drink is missing its build.");
-        soldOut.add(line.variationId);
-      } else if (line.custom && !customizable) {
-        problems.push("That item can't be customized.");
-        soldOut.add(line.variationId);
-      } else if (line.custom) {
-        if (!customData) {
-          problems.push("Custom drinks aren't available right now.");
-          soldOut.add(line.variationId);
-        } else if (rc && !recipes.get(rc)) {
-          problems.push("That item can't be customized right now.");
-          soldOut.add(line.variationId);
-        } else {
-          const addon = resolveCustomAddon(line.custom, customData, rc ? recipes.get(rc) : undefined);
-          if (!addon.ok) {
-            problems.push(addon.reason);
-            soldOut.add(line.variationId);
-          }
-        }
+const readBuild = (b: Sent<Build>): Build | null =>
+  b
+    ? {
+        sugarFree: b.sugarFree === true,
+        baseId: typed(b.baseId),
+        syrupIds: ids(b.syrupIds),
+        toppingIds: ids(b.toppingIds),
+        caffeine: b.caffeine === true,
+        electrolytes: b.electrolytes === true,
+        milkId: typed(b.milkId) || null,
       }
-    }
-  }
+    : null;
 
-  const uniqueProblems = [...new Set(problems)];
-  return uniqueProblems.length
-    ? { ok: false, problems: uniqueProblems, soldOut: [...soldOut] }
-    : { ok: true };
-}
-
-/** Check the chosen fulfillment method is offered and has the data it needs.
- * Server-authoritative: the delivery time-window is re-checked here (in the shop's
- * timezone) so it can't be bypassed by a tampered client. */
-export async function validateFulfillment(
-  f: Fulfillment,
-): Promise<{ ok: true } | { ok: false; problems: string[] }> {
-  if (!isMethodAvailable(f.method)) {
-    return { ok: false, problems: ["That fulfillment method isn't available."] };
-  }
-  if (f.method === "delivery") {
-    const s = await getSettings();
-    const now = new Date();
-    const delivery = { enabled: s.deliveryEnabled, hours: s.deliveryHours };
-    if (!deliveryOpenNow(now, s.hours, delivery)) {
-      const window = deliveryWindowToday(now, delivery);
-      return {
-        ok: false,
-        problems: [window ? `Local delivery is only available ${window} while we're open.` : "Local delivery isn't available today."],
-      };
-    }
-    const a = f.address;
-    const missing =
-      !a?.line1?.trim() || !a?.city?.trim() || !a?.state?.trim() || !a?.zip?.trim();
-    if (missing) {
-      return { ok: false, problems: ["Please enter your full delivery address."] };
-    }
-  }
-  return { ok: true };
-}
-
-type SnapshotItem = {
-  variationId: string;
-  productId: string;
-  productName: string;
-  variationName: string;
-  unitPriceCents: number;
-  qty: number;
-  lineTotalCents: number;
-  /** The product discount on this line (checkout rule 5), and its total off. */
-  productDiscountId: string | null;
-  productDiscountCents: number;
-  taxable: boolean;
-  taxRateBps: number;
-  taxCents: number;
-  track: boolean;
-  customSummary?: string;
-};
-
-type CustomAddon =
-  | { ok: true; addonCents: number; summary: string }
-  | { ok: false; reason: string };
-
-/** Validate a custom-drink config against the live options and price its add-ons
- * (everything on top of the size's base price). Server-authoritative.
- *
- * `recipe` is set when the build started from a predefined item's "Customize"
- * button: the free-flavor threshold becomes that item's included-flavor count and
- * the base must belong to the item's category — both re-derived from the DB here,
- * never trusted from the client. */
-function resolveCustomAddon(
-  config: CustomConfig,
-  data: CustomDrinkData,
-  recipe?: RecipeContext,
-): CustomAddon {
-  const p = data.pricing;
-  const base = data.bases.find((b) => b.id === config.baseId);
-  if (!base) return { ok: false, reason: "That base isn't available." };
-  if (config.sugarFree ? !base.availableSugarFree : !base.availableRegular)
-    return { ok: false, reason: "That base isn't available in that style." };
-  if (recipe && !recipe.baseIds.includes(config.baseId))
-    return { ok: false, reason: "That base isn't available for this drink." };
-
-  if (config.syrupIds.length < 1) return { ok: false, reason: "Pick at least one flavor." };
-  if (config.syrupIds.length > p.maxSyrups)
-    return { ok: false, reason: `Too many flavors (max ${p.maxSyrups}).` };
-  const syrupNames: string[] = [];
-  for (const id of config.syrupIds) {
-    const syr = data.syrups.find((x) => x.id === id);
-    if (!syr) return { ok: false, reason: "A flavor isn't available." };
-    if (config.sugarFree ? !syr.availableSugarFree : !syr.availableRegular)
-      return { ok: false, reason: "A flavor isn't available in that style." };
-    syrupNames.push(syr.name);
-  }
-
-  // Creams & toppings — free, no style restriction.
-  const toppingNames: string[] = [];
-  for (const id of config.toppingIds ?? []) {
-    const top = data.toppings.find((x) => x.id === id);
-    if (!top) return { ok: false, reason: "A topping isn't available." };
-    toppingNames.push(top.name);
-  }
-
-  let milkName: string | undefined;
-  if (config.milkId) {
-    const milk = data.milks.find((x) => x.id === config.milkId);
-    if (!milk) return { ok: false, reason: "That milk isn't available." };
-    milkName = milk.name;
-  }
-
-  // Included flavors are free (the item's recipe count when customizing a
-  // predefined drink, else the shop's global free allowance); extras cost each.
-  const freeSyrups = recipe ? recipe.freeSyrups : p.freeSyrups;
-  const paidSyrups = Math.max(0, config.syrupIds.length - freeSyrups);
-  const addonCents =
-    paidSyrups * p.syrupCents +
-    (config.caffeine ? p.caffeineCents : 0) +
-    (config.electrolytes ? p.electrolyteCents : 0) +
-    (config.milkId ? p.milkCents : 0);
-
-  const summary = [
-    config.sugarFree ? "Sugar-free" : "Regular",
-    base.name,
-    syrupNames.join(", "),
-    toppingNames.length ? `+ ${toppingNames.join(", ")}` : "",
-    config.caffeine ? "+ Caffeine" : "",
-    config.electrolytes ? "+ Electrolytes" : "",
-    milkName ? `+ ${milkName}` : "",
-  ]
-    .filter(Boolean)
-    .join(" · ");
-
-  return { ok: true, addonCents, summary };
-}
-
-const NO_DISCOUNT: DiscountResolution = { vendorBps: 0, coupon: null, couponValid: null };
-
-function computeTotals(
-  rows: Map<string, LineRow>,
-  lines: CheckoutLine[],
-  method: FulfillmentMethod,
-  s: Settings,
-  discount: DiscountResolution = NO_DISCOUNT,
-  customData: CustomDrinkData | null = null,
-  recipes: Map<string, RecipeContext> = new Map(),
-  productDiscounts: LiveDiscount[] = [],
-): { totals: OrderTotals; items: SnapshotItem[]; appliedCouponCode: string | null } {
-  let subtotal = 0;
-  let itemCount = 0;
-  const items: SnapshotItem[] = [];
-
-  for (const line of lines) {
-    const r = rows.get(line.variationId);
-    if (!r || line.qty <= 0) continue;
-    // Custom drink: unit price = the variation's base price + validated add-ons.
-    // For a customized menu item the base is the ITEM's own variation price (set
-    // in the admin), not the custom product's; build-your-own uses the custom
-    // product's size price.
-    // Product discounts (rules 2-4): the one best live discount comes off the
-    // size's base price only; add-ons stay full price.
-    const sale = bestDiscount({ variationId: r.vId, productId: r.pId, categoryId: r.categoryId, basePriceCents: r.price }, productDiscounts);
-    const basePrice = r.price - (sale?.offPerUnitCents ?? 0);
-    let unitPrice = basePrice;
-    let customSummary: string | undefined;
-    const rc = line.custom?.recipeProductId;
-    const customizable = r.pId === CUSTOM_PRODUCT_ID || (!!rc && rc === r.pId);
-    if (line.custom && customData && customizable) {
-      const addon = resolveCustomAddon(line.custom, customData, rc ? recipes.get(rc) : undefined);
-      if (addon.ok) {
-        unitPrice = basePrice + addon.addonCents;
-        customSummary = addon.summary;
-      }
-    }
-    const lineSubtotal = unitPrice * line.qty;
-    subtotal += lineSubtotal;
-    itemCount += line.qty;
-    // null → inherit global rate; 0 → exempt; else custom rate (basis points).
-    // The line's tax is worked out below, once the discount is known.
-    const rate = r.taxRateBps == null ? s.taxRateBps : r.taxRateBps;
-    items.push({
-      variationId: r.vId,
-      productId: r.pId,
-      productName: r.pName,
-      variationName: r.vName,
-      unitPriceCents: unitPrice,
-      qty: line.qty,
-      lineTotalCents: lineSubtotal,
-      productDiscountId: sale?.id ?? null,
-      productDiscountCents: (sale?.offPerUnitCents ?? 0) * line.qty,
-      taxable: rate > 0,
-      taxRateBps: rate,
-      taxCents: 0,
-      track: r.track,
-      customSummary,
-    });
-  }
-
-  // The discount (vendor rate or coupon) comes off the merchandise subtotal (not
-  // tax or delivery), clamped so it can never exceed the subtotal.
-  const { discountCents, appliedCouponCode } = applyDiscount(subtotal, discount);
-
-  // Tax is on what the customer actually pays for each line: the discount is
-  // shared across the lines by their price (whole cents, adding up exactly to the
-  // discount), then each line is taxed at its own rate (exempt lines stay 0).
-  // Taxing the full price first over-taxed every discounted order.
-  const shares = shareByLine(items.map((it) => it.lineTotalCents), discountCents);
-  let tax = 0;
-  items.forEach((it, i) => {
-    it.taxCents = Math.round(((it.lineTotalCents - shares[i]) * it.taxRateBps) / 10000);
-    tax += it.taxCents;
-  });
-
-  const feeCents = method === "delivery" ? deliveryFeeCents(itemCount, s) : 0;
-  const totalCents = subtotal - discountCents + tax + feeCents;
+function readInput(body: Sent<CheckoutInput>): CheckoutInput {
+  const text = (name: keyof CheckoutInput) => typed(body?.[name]);
+  if (!UUID.test(text("id"))) throw new OrderRefused(START_OVER, { refresh: true });
+  const lines: Sent<CartLine>[] = Array.isArray(body?.lines) ? body.lines : [];
   return {
-    totals: { subtotalCents: subtotal, discountCents, taxCents: tax, feeCents, totalCents },
-    items,
-    appliedCouponCode,
+    id: text("id").toLowerCase(),
+    lines: lines.map((l) => ({
+      variationId: typed(l?.variationId),
+      qty: Number(l?.qty),
+      sugarFree: typeof l?.sugarFree === "boolean" ? l.sugarFree : null,
+      build: readBuild(l?.build as Sent<Build>),
+    })),
+    method: body?.method === "delivery" ? "delivery" : "pickup",
+    sourceId: text("sourceId"),
+    couponCode: normalizeCode(text("couponCode")),
+    totalCents: Number(body?.totalCents),
+    name: text("name"),
+    email: text("email").toLowerCase(),
+    phone: text("phone"),
+    note: text("note"),
+    line1: text("line1"),
+    line2: text("line2"),
+    city: text("city"),
+    zip: text("zip"),
   };
 }
 
-/** Split `amount` cents across lines in proportion to their totals (largest remainder, so the parts sum to `amount`). */
-function shareByLine(lineTotals: number[], amount: number): number[] {
-  const total = lineTotals.reduce((a, b) => a + b, 0);
-  if (!amount || !total) return lineTotals.map(() => 0);
-  const exact = lineTotals.map((t) => (t * amount) / total);
-  const parts = exact.map(Math.floor);
-  let left = amount - parts.reduce((a, b) => a + b, 0);
-  const byRemainder = exact.map((e, i) => ({ i, r: e - Math.floor(e) })).sort((a, b) => b.r - a.r);
-  for (const { i } of byRemainder) {
-    if (left <= 0) break;
-    parts[i] += 1;
-    left -= 1;
-  }
-  return parts;
+/** Everything the page checked, checked again with the shop as it is now. */
+async function priceOrder(shop: Shop, input: CheckoutInput, from: Reader) {
+  const { settings } = shop;
+  const { lines, method, couponCode } = input;
+  if (!settings.acceptingOrders) throw new OrderRefused(settings.pausedMessage, { paused: true });
+  if (!lines.length) throw new OrderRefused("Your cart is empty.");
+  const sold = lines.map((line) => priceLine(shop, line)).filter((line) => line !== null);
+  if (sold.length < lines.length) throw new OrderRefused("Something in your cart just sold out, so nothing was charged.");
+  const [short] = shortOn(shop, sold);
+  if (short) throw new OrderRefused(short.left ? `We only have ${short.left} left of ${short.name}, so nothing was charged.` : `${short.name} just sold out, so nothing was charged.`);
+
+  const problems = orderProblems(method, input);
+  const delivery = deliveryState(new Date(), settings);
+  if (method === "delivery" && !delivery.open) problems.method = `${deliveryNote(delivery.today)}. Choose Pickup to order now.`;
+  const discounts = await discountsFor(input, from);
+  if (couponCode && !discounts.coupon) problems.coupon = BAD_COUPON;
+  if (Object.keys(problems).length) throw new OrderRefused("Please check the marked boxes.", { problems });
+
+  const order = computeOrder(shop, lines, method, discounts);
+  if (!(order.totalCents <= input.totalCents))
+    throw new OrderRefused(`A price changed while you were ordering. Your total is now ${formatCents(order.totalCents)}, and nothing was charged. Press the button again to order at that price.`);
+  if (order.totalCents <= 0) throw new OrderRefused("There's nothing to pay on this order. Please call the shop to place it.");
+  return order;
 }
 
-export type OrderQuote = OrderTotals & {
-  /** The coupon code applied to this quote (null when a vendor rate or nothing
-   * discounted it). */
-  appliedCouponCode: string | null;
-  /** true/false when a coupon code was entered (recognized or not); null when
-   * none was entered — lets the UI show an "invalid code" hint. */
-  couponValid: boolean | null;
-};
+/** How many of each drink a saved order takes. */
+const takenBy = (orderId: string) =>
+  sql`(select v.product_id, sum(i.qty)::int as qty from ${orderItems} i join ${variations} v on v.id = i.variation_id where i.order_id = ${orderId} group by 1) taken`;
 
-/** Preview subtotal/discount/tax/fee/total from the DB (nothing is created). */
-export async function quoteOrder(
-  lines: CheckoutLine[],
-  method: FulfillmentMethod = "pickup",
-  email?: string,
-  couponCode?: string,
-): Promise<OrderQuote> {
-  const s = await getSettings();
-  const hasCustom = lines.some((l) => l.custom);
-  const [rows, discount, customData, recipes, productDiscounts] = await Promise.all([
-    queryLineRows(lines),
-    resolveDiscount(email, couponCode),
-    hasCustom ? getCustomDrink() : Promise.resolve(null),
-    loadRecipeContexts(lines),
-    loadLiveDiscounts(),
-  ]);
-  const { totals, appliedCouponCode } = computeTotals(
-    rows,
-    lines,
-    method,
-    s,
-    discount,
-    customData,
-    recipes,
-    productDiscounts,
-  );
-  return {
-    ...totals,
-    appliedCouponCode,
-    couponValid: discount.couponValid,
-  };
+/** Takes a saved order's drinks out of the stock, where the shop counts it, and only while there's enough: two can't both get the last one. */
+async function holdStock(tx: Pick<typeof db, "execute">, orderId: string, shop: Shop, lines: PricedLine[]): Promise<void> {
+  const { rows } = await tx.execute<{ id: string }>(sql`
+    update ${products} set stock = ${products.stock} - taken.qty, updated_at = now()
+    from ${takenBy(orderId)}
+    where ${products.id} = taken.product_id and ${products.trackInventory} and ${products.stock} >= taken.qty
+    returning ${products.id}`);
+  const counted = allDrinks(shop).filter((p) => p.left !== null && lines.some((l) => l.productId === p.id));
+  const gone = counted.find((p) => !rows.some((r) => r.id === p.id));
+  if (gone) throw new OrderRefused(`${gone.name} just sold out, so nothing was charged.`);
 }
 
-export type PlacedOrder = OrderTotals & {
-  orderId: string;
-  paymentId?: string;
-  method: FulfillmentMethod;
-};
-
-function makeShortId(): string {
-  return crypto.randomUUID().replace(/-/g, "").slice(0, 8).toUpperCase();
-}
-
-/** Validate, charge the card, persist the order, and decrement stock. */
-export async function placeOrder(
-  lines: CheckoutLine[],
-  customer: Customer,
-  sourceId: string,
-  fulfillment: Fulfillment,
-  couponCode?: string,
-): Promise<PlacedOrder> {
-  const s = await getSettings();
-
-  // Final check (incl. inventory) immediately before charging.
-  const validation = await validateLines(lines);
-  if (!validation.ok) {
-    throw new SoldOutError(validation.problems, validation.soldOut, validation.paused);
-  }
-
-  const hasCustom = lines.some((l) => l.custom);
-  const [rows, discount, customData, recipes, productDiscounts] = await Promise.all([
-    queryLineRows(lines),
-    resolveDiscount(customer.email, couponCode),
-    hasCustom ? getCustomDrink() : Promise.resolve(null),
-    loadRecipeContexts(lines),
-    loadLiveDiscounts(),
-  ]);
-  const { totals, items, appliedCouponCode } = computeTotals(
-    rows,
-    lines,
-    fulfillment.method,
-    s,
-    discount,
-    customData,
-    recipes,
-    productDiscounts,
-  );
-  if (totals.totalCents <= 0) throw new Error("Order total is invalid.");
-
-  // Tracked stock is held before the card is charged, only while enough is left, so two people buying the last one
-  // at the same moment can't both be charged for it. Given back if the charge doesn't go through.
-  const held = new Map<string, { qty: number; name: string; variations: string[] }>();
-  for (const it of items) {
-    if (!it.track) continue;
-    const h = held.get(it.productId) ?? { qty: 0, name: it.productName, variations: [] };
-    h.qty += it.qty;
-    h.variations.push(it.variationId);
-    held.set(it.productId, h);
-  }
-  if (held.size) {
-    const short = await db
-      .transaction(async (tx) => {
-        for (const [pid, h] of held) {
-          const [ok] = await tx
-            .update(products)
-            .set({ stock: sql`${products.stock} - ${h.qty}`, updatedAt: new Date() })
-            .where(and(eq(products.id, pid), gte(products.stock, h.qty)))
-            .returning({ id: products.id });
-          if (!ok) throw new SoldOutError([`${h.name} is sold out.`], h.variations);
-        }
-        return null;
-      })
-      .catch((err) => {
-        if (err instanceof SoldOutError) return err;
-        throw err;
-      });
-    if (short) throw short;
-  }
-  const giveBack = () =>
-    db.transaction(async (tx) => {
-      for (const [pid, h] of held) await tx.update(products).set({ stock: sql`${products.stock} + ${h.qty}`, updatedAt: new Date() }).where(eq(products.id, pid));
-    });
-
-  // Charge — Square Payments only (amount computed by us).
-  const payment = await square()
-    .payments.create({
-      idempotencyKey: crypto.randomUUID(),
-      sourceId,
-      amountMoney: { amount: BigInt(totals.totalCents), currency: "USD" as const },
-      locationId: locationId(),
-      autocomplete: true,
-      note: `Soady Poppers online order (${fulfillment.method})`,
-    })
-    .catch(async (err) => {
-      if (held.size) await giveBack().catch((e) => console.error("[checkout] Couldn't give back held stock:", e));
-      throw err;
-    });
-  const sqPaymentId = payment.payment?.id;
-  const paid = payment.payment?.status === "COMPLETED";
-
-  // Persist order + items + payment and decrement inventory, atomically.
-  const shortId = makeShortId();
-  const orderId = await db.transaction(async (tx) => {
-    const [o] = await tx
+/** Saved with its payment pending. Does nothing when this order is here already (pressed again). */
+async function saveOrder(input: CheckoutInput): Promise<void> {
+  const { id, method } = input;
+  await db.transaction(async (tx) => {
+    const [before] = await tx.select({ id: orders.id }).from(orders).where(eq(orders.id, id)).limit(1);
+    if (before) return;
+    const shop = await getShop(tx);
+    const { lines, ...totals } = await priceOrder(shop, input, tx);
+    const [saved] = await tx
       .insert(orders)
       .values({
-        shortId,
-        method: fulfillment.method,
-        customerName: customer.name,
-        customerEmail: customer.email || null,
-        customerPhone: customer.phone || null,
-        address:
-          fulfillment.method === "delivery" ? fulfillment.address ?? null : null,
-        note: customer.note || null,
-        subtotalCents: totals.subtotalCents,
-        discountCents: totals.discountCents,
-        couponCode: appliedCouponCode,
-        taxCents: totals.taxCents,
-        feeCents: totals.feeCents,
-        totalCents: totals.totalCents,
+        id,
+        // From its id, so an order that's tried again has the same number, and the same payment.
+        shortId: id.slice(0, 8).toUpperCase(),
+        method,
+        customerName: input.name,
+        customerEmail: input.email,
+        customerPhone: input.phone || null,
+        address: method === "delivery" ? { line1: input.line1, line2: input.line2, city: input.city, state: DELIVERY_STATE.code, zip: input.zip } : null,
+        note: input.note || null,
+        ...totals,
       })
+      .onConflictDoNothing({ target: orders.id })
       .returning({ id: orders.id });
-
+    if (!saved) return;
     await tx.insert(orderItems).values(
-      items.map((it) => ({
-        orderId: o.id,
-        variationId: it.variationId,
-        productName: it.productName,
-        variationName: it.variationName,
-        customSummary: it.customSummary ?? null,
-        unitPriceCents: it.unitPriceCents,
-        qty: it.qty,
-        lineTotalCents: it.lineTotalCents,
-        productDiscountId: it.productDiscountId,
-        productDiscountCents: it.productDiscountCents,
-        taxable: it.taxable,
-        taxRateBps: it.taxRateBps,
-        taxCents: it.taxCents,
+      lines.map((l) => ({
+        orderId: id,
+        variationId: l.variationId,
+        productName: l.productName,
+        variationName: l.variationName,
+        customSummary: l.details,
+        unitPriceCents: l.unitPriceCents,
+        qty: l.qty,
+        lineTotalCents: l.lineTotalCents,
+        productDiscountId: l.sale?.id ?? null,
+        productDiscountCents: (l.sale?.offCents ?? 0) * l.qty,
+        taxable: l.taxRateBps > 0,
+        taxRateBps: l.taxRateBps,
+        taxCents: l.taxCents,
       })),
     );
+    await holdStock(tx, id, shop, lines);
+    await tx.insert(payments).values({ orderId: id, status: "pending", amountCents: totals.totalCents });
+  });
+}
 
-    await tx.insert(payments).values({
-      orderId: o.id,
-      squarePaymentId: sqPaymentId ?? null,
-      status: paid ? "completed" : "pending",
-      amountCents: totals.totalCents,
-    });
+/** The order as it's saved, for its emails and the page. */
+async function savedOrder(id: string): Promise<OrderNotice & { paid: boolean }> {
+  const [[order], [payment], lines] = await Promise.all([
+    db
+      .select({
+        orderId: orders.shortId,
+        method: orders.method,
+        customerName: orders.customerName,
+        customerEmail: orders.customerEmail,
+        customerPhone: orders.customerPhone,
+        address: orders.address,
+        note: orders.note,
+        subtotalCents: orders.subtotalCents,
+        discountCents: orders.discountCents,
+        couponCode: orders.couponCode,
+        taxCents: orders.taxCents,
+        feeCents: orders.feeCents,
+        totalCents: orders.totalCents,
+      })
+      .from(orders)
+      .where(eq(orders.id, id))
+      .limit(1),
+    db.select({ status: payments.status }).from(payments).where(eq(payments.orderId, id)).limit(1),
+    db
+      .select({ productName: orderItems.productName, variationName: orderItems.variationName, details: orderItems.customSummary, qty: orderItems.qty, lineTotalCents: orderItems.lineTotalCents })
+      .from(orderItems)
+      .where(eq(orderItems.orderId, id))
+      .orderBy(asc(orderItems.productName), asc(orderItems.id)),
+  ]);
+  if (!order || !payment) throw new Error(`Order ${id} is gone.`);
+  return { ...order, method: order.method === "delivery" ? "delivery" : "pickup", customerEmail: order.customerEmail ?? "", lines, paid: payment.status === "completed" };
+}
 
-    // Tracked stock was already taken off before the charge (above).
-    return o.id;
+/** The emails, and Pilot Light, which only looks when it's nudged. The order is placed whatever comes of these. */
+async function tellEveryone(id: string, order: OrderNotice): Promise<void> {
+  const pinged = notifyChange({ type: "order.placed", ref: { table: "orders", id }, key: `order.placed:${id}` }).catch((err) =>
+    console.error("[checkout] Pilot Light couldn't be updated about an order:", err),
+  );
+  await notifyNewOrder(order);
+  await pinged;
+}
+
+/** The order didn't happen: what it held goes back on the shelf with it. */
+async function undoOrder(id: string): Promise<void> {
+  await db.transaction(async (tx) => {
+    await tx.execute(sql`
+      update ${products} set stock = ${products.stock} + taken.qty, updated_at = now()
+      from ${takenBy(id)}
+      where ${products.id} = taken.product_id and ${products.trackInventory}`);
+    await tx.delete(orders).where(eq(orders.id, id));
+  });
+}
+
+async function pay(id: string, sourceId: string, order: OrderNotice): Promise<SquareCharge> {
+  const charge = await chargeWithSquare(squareAccount(), { id, sourceId, amountCents: order.totalCents, note: `Soady Poppers online order ${order.orderId} (${order.method})` });
+  if (charge.outcome === "refused") await undoOrder(id);
+  if (charge.outcome === "paid") {
+    const [first] = await db
+      .update(payments)
+      .set({ status: "completed", squarePaymentId: charge.paymentId, updatedAt: new Date() })
+      .where(and(eq(payments.orderId, id), eq(payments.status, "pending")))
+      .returning({ id: payments.id });
+    if (first) await tellEveryone(id, order);
+  }
+  return charge;
+}
+
+/** Trouble writing it down after the money moved is no "no" either. */
+const payOrUnknown = (...of: Parameters<typeof pay>): Promise<SquareCharge> =>
+  pay(...of).catch((err) => {
+    console.error("[checkout] A payment's outcome couldn't be saved:", err);
+    return { outcome: "unknown" };
   });
 
-  // Tell Pilot Light (the owner's notices: app, Lena's chat, email). Best-effort:
-  // the order is placed either way, and the change is recorded before the nudge.
-  await notifyChange({ type: "order.placed", ref: { table: "orders", id: orderId }, key: `order.placed:${orderId}` }).catch((err) =>
-    console.error("[checkout] Couldn't record the new order for Pilot Light:", err),
-  );
+/** When an unclear payment is asked about again, once the page has its answer. */
+const ASK_AGAIN_AFTER = [5 * SECOND, 30 * SECOND];
 
-  // Best-effort emails — never block the order.
-  await notifyNewOrder({
-    shortId,
-    method: fulfillment.method,
-    customerName: customer.name,
-    customerEmail: customer.email || undefined,
-    customerPhone: customer.phone || undefined,
-    address: fulfillment.method === "delivery" ? fulfillment.address : undefined,
-    note: customer.note || undefined,
-    couponCode: appliedCouponCode || undefined,
-    lines: items.map((it) => ({
-      name: `${it.productName} (${it.variationName})`,
-      qty: it.qty,
-      totalCents: it.lineTotalCents,
-      detail: it.customSummary,
-    })),
-    ...totals,
-  }).catch(() => {});
+/** Nobody may press again, so it's asked here too; still unknown, the shop looks in Square. */
+async function askAgain(id: string, sourceId: string, order: OrderNotice): Promise<void> {
+  for (const wait of ASK_AGAIN_AFTER) {
+    await new Promise((resolve) => setTimeout(resolve, wait));
+    if ((await payOrUnknown(id, sourceId, order)).outcome !== "unknown") return;
+  }
+  await notifyUnclearPayment(order);
+}
 
-  return {
-    orderId: shortId,
-    paymentId: sqPaymentId,
-    method: fulfillment.method,
-    ...totals,
-  };
+export type PlacedOrder = Pick<OrderNotice, "orderId" | "method" | "totalCents" | "customerName">;
+
+/** One checkout is one order and one payment, however often it's sent: its id says which. */
+export async function placeOrder(body: Sent<CheckoutInput>): Promise<PlacedOrder> {
+  const input = readInput(body);
+  const { id, sourceId } = input;
+  if (!sourceId) throw new OrderRefused("Please enter your card again.");
+  await saveOrder(input);
+  const order = await savedOrder(id);
+  if (order.customerEmail !== input.email) throw new OrderRefused(START_OVER, { refresh: true });
+  if (!order.paid) {
+    const charge = await payOrUnknown(id, sourceId, order);
+    if (charge.outcome === "refused")
+      throw new OrderRefused(charge.declined ? "Your card was declined, and nothing was charged. Check its details or use another card." : "The payment didn't go through, and nothing was charged. Please try again in a few minutes.");
+    if (charge.outcome === "unknown") {
+      after(() => askAgain(id, sourceId, order));
+      throw new PaymentUnclear();
+    }
+  }
+  const { orderId, method, totalCents, customerName } = order;
+  return { orderId, method, totalCents, customerName };
 }

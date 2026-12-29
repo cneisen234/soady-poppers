@@ -1,194 +1,117 @@
 "use client";
 
-import { useState, useRef } from "react";
-import Link from "next/link";
-import { useCart } from "./CartProvider";
-import { useDialog } from "../use-dialog";
+import { useRef } from "react";
 import { formatCents } from "@/lib/money";
+import { Button, RoundButton, TextButton } from "../Button";
+import Icon from "../Icon";
+import Stepper from "../Stepper";
+import Title from "../Title";
+import { useDialog } from "../use-dialog";
+import { lineKey, useCart } from "./CartProvider";
 
-// Floating cart button + slide-over drawer. Checkout routes to /order/checkout,
-
-export default function CartDrawer({ ordering }: { ordering: boolean }) {
-  const { items, count, subtotalCents, setQty, remove } = useCart();
-  const [open, setOpen] = useState(false);
-  const drawerRef = useRef<HTMLElement>(null);
-  // Focus trap, Escape to close, focus return, body-scroll lock.
-  useDialog(open, () => setOpen(false), drawerRef);
+export default function CartDrawer() {
+  const { enriched, count, subtotalCents, setQty, isFull, isOpen, openCart, closeCart } = useCart();
+  const panelRef = useRef<HTMLDivElement>(null);
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  useDialog(isOpen, closeCart, panelRef);
+  // A line that goes takes its buttons with it, and the cursor would be lost with them.
+  const focusHeading = () => requestAnimationFrame(() => headingRef.current?.focus());
 
   return (
     <>
-      {/* Floating cart button */}
-      <button
-        type="button"
-        onClick={() => setOpen(true)}
-        className="fixed bottom-5 right-5 z-40 flex items-center gap-2 btn-pop"
-      >
-        {/* Real SVG (not an emoji) so the icon inherits the cream text color and stays crisp/high-contrast on the magenta */}
-        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <circle cx="9" cy="21" r="1" />
-          <circle cx="20" cy="21" r="1" />
-          <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
-        </svg>
-        <span>Cart</span>{" "}
-        {count > 0 && (
-          <span
-            className="ml-1 inline-flex items-center justify-center rounded-full text-xs font-bold"
-            style={{
-              minWidth: "1.4rem",
-              height: "1.4rem",
-              backgroundColor: "var(--bone)",
-              color: "var(--magenta-deep)",
-            }}
-          >
-            {count}
-            <span className="sr-only">{count === 1 ? " item" : " items"}</span>
-          </span>
-        )}
-      </button>
+      <div className="fixed right-5 bottom-5 z-40">
+        <Button onClick={openCart}>
+          <Icon name="cart" size={18} />
+          Cart
+          {count > 0 && (
+            <span className="ml-1 inline-flex h-[1.4rem] min-w-[1.4rem] items-center justify-center rounded-full bg-bone text-xs font-bold text-magenta-deep">
+              {count}
+              <span className="sr-only">{count === 1 ? " item" : " items"}</span>
+            </span>
+          )}
+        </Button>
+      </div>
 
-      {/* Overlay */}
+      <div onClick={closeCart} aria-hidden="true" className={`fixed inset-0 z-60 bg-(--behind) transition-opacity duration-300 ${isOpen ? "" : "pointer-events-none opacity-0"}`} />
+
       <div
-        className={`fixed inset-0 z-50 transition-opacity duration-300 ${
-          open ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"
-        }`}
-        style={{ backgroundColor: "rgba(43, 38, 48, 0.5)" }}
-        onClick={() => setOpen(false)}
-      />
-
-      {/* Drawer */}
-      <aside
-        ref={drawerRef}
+        ref={panelRef}
+        inert={!isOpen}
         role="dialog"
-        aria-modal="true"
-        aria-labelledby="cart-title"
-        inert={!open || undefined}
-        className={`fixed top-0 right-0 z-50 h-full w-full max-w-md flex flex-col transition-transform duration-300 ${
-          open ? "translate-x-0" : "translate-x-full"
-        }`}
-        style={{ backgroundColor: "var(--cream)", borderLeft: "2px solid var(--charcoal)" }}
+        aria-modal={isOpen || undefined}
+        aria-label="Your cart"
+        className={`fixed top-0 right-0 z-70 flex h-full w-full max-w-md flex-col border-l-2 border-charcoal bg-cream transition-transform duration-300 ${isOpen ? "" : "translate-x-full"}`}
       >
-        <header
-          className="flex items-center justify-between px-5 py-4"
-          style={{ borderBottom: "2px solid var(--charcoal)" }}
-        >
-          <h2 id="cart-title" className="text-2xl" style={{ fontFamily: "var(--font-fredoka)" }}>
+        <div className="flex items-center justify-between border-b-2 border-charcoal px-5 py-4">
+          <Title as="h2" look="window" ref={headingRef} tabIndex={-1}>
             Your Cart
-          </h2>
-          <button
-            type="button"
-            onClick={() => setOpen(false)}
-            className="text-2xl leading-none px-2"
-            aria-label="Close cart"
-            style={{ color: "var(--charcoal)" }}
-          >
+          </Title>
+          <p className="sr-only" aria-live="polite">
+            {count === 0 ? "Your cart is empty" : `${count} ${count === 1 ? "item" : "items"} in your cart`}
+          </p>
+          <RoundButton look="close" label="Close cart" onClick={closeCart}>
             ×
-          </button>
-        </header>
+          </RoundButton>
+        </div>
 
         <div className="flex-1 overflow-y-auto px-5 py-4">
-          {items.length === 0 ? (
-            <p className="text-center mt-10" style={{ color: "var(--stone)" }}>
-              Your cart is empty — add a drink to get started!
-            </p>
+          {enriched.length === 0 ? (
+            <p className="mt-10 text-center text-stone">Your cart is empty — add a drink to get started!</p>
           ) : (
             <ul className="space-y-4">
-              {items.map((i) => (
-                <li key={i.lineId} className="flex gap-3">
-                  <div className="flex-1">
-                    <p
-                      className="font-semibold"
-                      style={{ fontFamily: "var(--font-fredoka)", color: "var(--charcoal)" }}
-                    >
-                      {i.productName}
+              {enriched.map((item) => (
+                <li key={lineKey(item)} className="flex justify-between gap-3">
+                  <div>
+                    <p className="font-display font-semibold">{item.productName}</p>
+                    <p className="text-xs text-stone">
+                      {item.size} · {formatCents(item.unitPriceCents)}
                     </p>
-                    <p className="text-xs" style={{ color: "var(--stone)" }}>
-                      {i.variationName} · {formatCents(i.priceCents)}
-                    </p>
-                    {i.customSummary && (
-                      <p className="text-xs mt-0.5 leading-snug" style={{ color: "var(--ash)" }}>
-                        {i.customSummary}
-                      </p>
-                    )}
+                    {item.built && <p className="mt-0.5 text-xs leading-snug text-ash">{item.built}</p>}
                     <div className="mt-1.5 flex items-center gap-2">
-                      <div
-                        className="inline-flex items-center rounded-full"
-                        style={{ border: "1.5px solid var(--border)" }}
-                      >
-                        <button
-                          type="button"
-                          onClick={() => setQty(i.lineId, i.qty - 1)}
-                          className="px-2.5 py-0.5 text-sm"
-                          aria-label="Decrease quantity"
-                        >
-                          −
-                        </button>
-                        <span className="px-2 text-sm font-semibold">{i.qty}</span>
-                        <button
-                          type="button"
-                          onClick={() => setQty(i.lineId, i.qty + 1)}
-                          className="px-2.5 py-0.5 text-sm"
-                          aria-label="Increase quantity"
-                        >
-                          +
-                        </button>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => remove(i.lineId)}
-                        className="text-xs underline"
-                        style={{ color: "var(--stone)" }}
+                      <Stepper
+                        count={item.qty}
+                        name={item.productName}
+                        full={isFull(item.productId)}
+                        onChange={(qty) => {
+                          if (qty === 0) focusHeading();
+                          setQty(item, qty);
+                        }}
+                      />
+                      <TextButton
+                        look="quiet"
+                        onClick={() => {
+                          focusHeading();
+                          setQty(item, 0);
+                        }}
+                        aria-label={`Remove ${item.productName}`}
                       >
                         Remove
-                      </button>
+                      </TextButton>
                     </div>
+                    {isFull(item.productId) && <WhyFull />}
                   </div>
-                  <span
-                    className="font-semibold whitespace-nowrap"
-                    style={{ fontFamily: "var(--font-fredoka)", color: "var(--charcoal)" }}
-                  >
-                    {formatCents(i.priceCents * i.qty)}
-                  </span>
+                  <p className="font-display font-semibold whitespace-nowrap">{formatCents(item.lineTotalCents)}</p>
                 </li>
               ))}
             </ul>
           )}
         </div>
 
-        {items.length > 0 && (
-          <footer
-            className="px-5 py-4 space-y-3"
-            style={{ borderTop: "2px solid var(--charcoal)" }}
-          >
-            <div className="flex items-center justify-between text-lg">
-              <span style={{ fontFamily: "var(--font-fredoka)" }}>Subtotal</span>
-              <span style={{ fontFamily: "var(--font-fredoka)", color: "var(--magenta-deep)" }}>
-                {formatCents(subtotalCents)}
-              </span>
-            </div>
-            <p className="text-xs" style={{ color: "var(--stone)" }}>
-              Taxes &amp; any shipping are calculated at checkout.
+        {enriched.length > 0 && (
+          <div className="space-y-3 border-t-2 border-charcoal px-5 py-4">
+            <p className="flex items-center justify-between font-display text-lg">
+              Subtotal <span className="text-magenta-deep">{formatCents(subtotalCents)}</span>
             </p>
-            {ordering ? (
-              <Link
-                href="/order/checkout"
-                className="btn-pop w-full"
-                onClick={() => setOpen(false)}
-              >
-                Checkout
-              </Link>
-            ) : (
-              <button
-                type="button"
-                disabled
-                className="btn-pop w-full"
-                style={{ opacity: 0.5, cursor: "not-allowed", boxShadow: "none" }}
-              >
-                Ordering paused
-              </button>
-            )}
-          </footer>
+            <p className="text-xs text-stone">Taxes &amp; any delivery fees are calculated at checkout.</p>
+            <Button wide href="/order/checkout" onClick={closeCart}>
+              Checkout
+            </Button>
+          </div>
         )}
-      </aside>
+      </div>
     </>
   );
 }
+
+/** Why another one can't be added. */
+export const WhyFull = () => <p className="mt-2 text-xs text-magenta-ink">That’s all we have left</p>;

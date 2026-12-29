@@ -1,621 +1,760 @@
 @import "tailwindcss";
 
+/* Soady Poppers' colors come from its logo, cups and menu boards: the mascot dog in pink heart sunglasses, lemon slices
+   and daisies on a watercolor sky. Bubblegum pink leads, teal and lemon support it, cream is the ground.
+   lib/colors.ts repeats some for the emails: change one, change both. */
 :root {
-  /* ---- Soady Poppers brand tokens (pulled from the logo, cups + menu boards) ----
-     The mascot dog in pink heart-sunglasses, lemon slices, daisies + sparkles on a
-     watercolor sky. Bubblegum pink leads, teal + lemon support, cream grounds it. */
-
-  /* Pinks — the ribbon banner + hearts. The signature color. */
-  --pink: #F0799F;           /* rose bubblegum — primary */
-  --pink-deep: #D85B84;      /* richer rose for hovers + borders */
-  --pink-soft: #FBDDE7;      /* pale pink wash */
-
-  /* Magenta — the hot "pop" accent (Big Poppa's neon, "Bougie" tags, highlights) */
-  --magenta: #E8308A;
-  --magenta-deep: #C81E73;
-
-  /* Teal / aqua — the "SODA POP SHOP" sub-banner + the dog's collar */
-  --teal: #3E9AA6;
-  --teal-deep: #256E7A;      /* dark brand band + headings */
-  --teal-soft: #CDE9EC;      /* pale aqua wash */
-  --aqua: #5BC2C9;           /* bright collar aqua */
-
-  /* Lemon — the fruit slices + lemonade board */
-  --lemon: #F4CE3C;
-  --lemon-deep: #DFA91F;     /* richer gold for text on light */
-  --lemon-soft: #FBEEB4;     /* pale lemon wash */
-  --marigold: #EDA52C;       /* the "SOADY" marigold from the hours flyer */
-
-  /* Greens — the leaves + the neon-lime kettle-corn accent */
-  --leaf: #4E9E7E;
+  --pink: #F0799F;           /* the ribbon and the hearts */
+  --pink-deep: #D85B84;
+  --pink-soft: #FBDDE7;
+  --pink-light: #F6ABC3;     /* big script on teal */
+  --rose-ink: #A64666;       /* pink as text: 4.5:1 even on the pink wash */
+  --rose-dark: #8B3B56;      /* "Closed", readable on its wash even with the header see-through */
+  --magenta: #E8308A;        /* the hot accent */
+  --magenta-deep: #C81E73;   /* buttons: 5:1 under cream words */
+  --magenta-ink: #B81F6C;    /* magenta as text on pink: 4.8:1 */
+  --teal: #3E9AA6;           /* the "Soda Pop Shop" banner */
+  --teal-deep: #256E7A;      /* the dark bands */
+  --teal-dark: #1C5560;
+  --teal-soft: #CDE9EC;
+  --lemon: #F4CE3C;          /* the fruit slices */
+  --lemon-deep: #DFA91F;
+  --lemon-soft: #FBEEB4;
+  --lemon-light: #F8E28A;    /* small text on teal: 4.5:1 */
+  --lemon-ink: #816212;      /* lemon as text: 4.5:1 even on the pink wash */
+  --leaf: #4E9E7E;           /* the leaves */
+  --leaf-light: #6FBF73;     /* the sugar-free leaf */
+  --leaf-line: #2F7D43;
   --pine: #2F6E5A;
-  --lime: #AEDB45;           /* neon lime — Big Poppa's graffiti energy */
-
-  /* Warm neutrals — cream ground echoing the menu boards */
-  --cream: #F6F0DE;          /* main page background */
-  --paper: #FCF8EC;          /* lighter alt surface + cards */
-  --charcoal: #2B2630;       /* warm near-black — headings + body */
-  --ash: #5B5560;            /* muted body text */
-  --stone: #6E6878;          /* secondary text + labels — darkened to 4.7:1 on cream (WCAG AA) */
-  --bone: #FBF6EA;           /* text on dark backgrounds */
-  --ink: #241F2B;            /* deep near-black for the Big Poppa's neon band */
+  --pine-dark: #285E4C;      /* "Open", like --rose-dark */
+  --lime: #AEDB45;           /* Big Poppa's name on teal */
+  --cream: #F6F0DE;          /* the menu boards */
+  --paper: #FCF8EC;
+  --charcoal: #2B2630;
+  --ash: #5B5560;
+  --stone: #6E6878;          /* 4.7:1 on cream */
+  --bone: #FBF6EA;           /* text on the dark bands */
   --border: #EAE0C9;
 
-  --background: var(--cream);
-  --foreground: var(--charcoal);
+  /* See-through ones: hard shadows, washes behind a word, and what the page shows through. */
+  --pink-shade: rgba(240, 121, 159, 0.55);
+  --pink-shade-up: rgba(240, 121, 159, 0.6);
+  --teal-shade: rgba(62, 154, 166, 0.5);
+  --teal-shade-up: rgba(62, 154, 166, 0.55);
+  --lemon-shade: rgba(223, 169, 31, 0.5);
+  --lemon-shade-up: rgba(223, 169, 31, 0.55);
+  --magenta-shade: rgba(232, 48, 138, 0.45);
+  --leaf-shade: rgba(78, 158, 126, 0.55);
+  --leaf-wash: rgba(78, 158, 126, 0.15);
+  --leaf-edge: rgba(78, 158, 126, 0.4);
+  --pink-wash: rgba(240, 121, 159, 0.16);
+  --pink-edge: rgba(216, 91, 132, 0.4);
+  --stone-wash: rgba(138, 131, 144, 0.12);
+  --stone-edge: rgba(138, 131, 144, 0.25);
+  --bone-edge: rgba(251, 246, 234, 0.16);
+  --lemon-edge: rgba(244, 206, 60, 0.45);
+  --cream-glass: rgba(246, 240, 222, 0.9);
+  --teal-glass: rgba(37, 110, 122, 0.96);
+  --behind: rgba(43, 38, 48, 0.55);
 
-  /* A touch deeper than --magenta-deep: Pilot Light's text on --pink-soft reads
-     4.8:1 (--magenta-deep is 4.3:1, under the 4.5:1 rule) and looks the same. */
-  --magenta-ink: #B81F6C;
-
-  /* Text-only shades for WCAG AA (4.5:1). Each is its brand color moved just far
-     enough to read; the bright originals stay for fills, hearts and big script. */
-  --lemon-ink: #816212;      /* lemon, deepened for text: 4.5:1 even on the pink hero wash, 5:1 on cream */
-  --rose-ink: #A64666;       /* --pink-deep, deepened for text: 4.5:1 even on the pink hero wash, 5:1 on cream */
-  --lemon-light: #F8E28A;    /* lemon, lightened for small text on --teal-deep: 4.5:1 */
-  --pink-light: #F6ABC3;     /* pink, lightened for big script on --teal-deep: 3.2:1 */
+  --candy: linear-gradient(135deg, var(--pink-soft), var(--lemon-soft));
+  --candy-wide: linear-gradient(120deg, var(--pink-soft), var(--lemon-soft));
 
   /* Kindling site conventions: theme (docs/site-conventions.md, in Pilot Light) */
+  --background: var(--cream);
+  --foreground: var(--charcoal);
   --surface: var(--paper);
   --muted-foreground: var(--ash);
   --brand: var(--pink);
   --brand-foreground: var(--charcoal);
+  --brand-soft: var(--pink-soft);
+  --brand-soft-foreground: var(--magenta-ink);
   --font-body: var(--font-nunito);
   --font-heading: var(--font-fredoka);
-
-  /* style */
   --outline: var(--charcoal);
   --outline-width: 2px;
   --radius: 16px;
   --radius-field: 12px;
   --radius-button: 10px;
+  --radius-card: 1.25rem;
+  --radius-photo: 1.5rem;
   --shadow: 3px 3px 0 var(--charcoal);
   --shadow-button: 2px 2px 0 var(--charcoal);
-  --brand-soft: var(--pink-soft);
-  --brand-soft-foreground: var(--magenta-ink);
+  --shadow-pop: 4px 4px 0 var(--charcoal);
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  /* next/font variables wired up in layout.tsx */
-  --font-script: var(--font-pacifico);   /* the bouncy soda-fountain wordmark */
-  --font-display: var(--font-fredoka);   /* chunky rounded headings + menu boards */
-  --font-body: var(--font-nunito);       /* friendly body sans (shared across the family) */
-  --font-graffiti: var(--font-bangers);  /* Big Poppa's loud comic-graffiti caps */
-  --font-tag: var(--font-marker);        /* Big Poppa's hand-tagged marker accents */
+  --color-pink: var(--pink);
+  --color-pink-soft: var(--pink-soft);
+  --color-pink-light: var(--pink-light);
+  --color-rose-ink: var(--rose-ink);
+  --color-magenta: var(--magenta);
+  --color-magenta-deep: var(--magenta-deep);
+  --color-magenta-ink: var(--magenta-ink);
+  --color-teal-deep: var(--teal-deep);
+  --color-teal-soft: var(--teal-soft);
+  --color-lemon: var(--lemon);
+  --color-lemon-deep: var(--lemon-deep);
+  --color-lemon-soft: var(--lemon-soft);
+  --color-lemon-ink: var(--lemon-ink);
+  --color-lemon-light: var(--lemon-light);
+  --color-pine: var(--pine);
+  --color-lime: var(--lime);
+  --color-cream: var(--cream);
+  --color-paper: var(--paper);
+  --color-charcoal: var(--charcoal);
+  --color-ash: var(--ash);
+  --color-stone: var(--stone);
+  --color-bone: var(--bone);
+  --color-border: var(--border);
+  --font-script: var(--font-pacifico);
+  --font-display: var(--font-fredoka);
+  --font-body: var(--font-nunito);
+  --font-graffiti: var(--font-bangers);
+  --font-tag: var(--font-marker);
 }
 
-/* Tailwind v4 preflight drops the pointer cursor on buttons — put it back */
-button:not(:disabled) {
-  cursor: pointer;
-}
+@layer base {
+  body {
+    background-color: var(--cream);
+    color: var(--charcoal);
+    font-family: var(--font-nunito), ui-sans-serif, system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
 
-/* ---- Keyboard focus (WCAG 2.4.7) ----
-   A visible branded focus ring on everything focusable. Form fields set
-   `outline-none`; this unlayered rule overrides it on keyboard focus. */
-a:focus-visible,
-button:focus-visible,
-input:focus-visible,
-select:focus-visible,
-textarea:focus-visible,
-[tabindex]:focus-visible {
-  outline: 3px solid var(--magenta);
-  outline-offset: 2px;
-}
-/* On the dark Big Poppa's world + the teal mobile menu, a magenta ring is too
-   low-contrast against the background — switch to the light brand colors. */
-.bp-scope :is(a, button, input, select, textarea, [tabindex]):focus-visible { outline-color: var(--bp-cyan); }
-.nav-overlay a:focus-visible { outline-color: var(--lemon); }
-/* The teal-deep bands (footer, top seller, about, menu CTA): lemon reads 3.8:1 there, magenta 1.4:1 */
-.on-teal :is(a, button, input, select, textarea, [tabindex]):focus-visible { outline-color: var(--lemon); }
+  h1, h2, h3 {
+    font-family: var(--font-fredoka), ui-rounded, system-ui, sans-serif;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
 
-/* Skip link: the first focusable element, hidden until focused (accessibility) */
-.skip-link {
-  position: fixed; left: 1rem; top: 0; z-index: 60;
-  transform: translateY(-120%);
-  padding: 0.7rem 1.2rem; border-radius: 0 0 12px 12px;
-  font-family: var(--font-fredoka), sans-serif; font-weight: 600;
-  color: var(--bone); background-color: var(--charcoal);
-  transition: transform 0.2s ease;
-}
-.skip-link:focus { transform: translateY(0); }
-main:focus { outline: none; } /* no focus box when the skip link lands focus on <main> */
+  /* Tailwind's reset takes the pointer off buttons. */
+  button:not(:disabled),
+  select:not(:disabled) {
+    cursor: pointer;
+  }
 
-body {
-  background-color: var(--cream);
-  color: var(--charcoal);
-  font-family: var(--font-nunito), ui-sans-serif, system-ui, sans-serif;
-  -webkit-font-smoothing: antialiased;
-}
-
-h1, h2, h3, h4, h5, h6 {
-  font-family: var(--font-fredoka), ui-rounded, system-ui, sans-serif;
-  color: var(--charcoal);
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  line-height: 1.08;
-}
-
-/* Bouncy soda-fountain script — the wordmark + hero flourishes. Accents only. */
-.font-script {
-  font-family: var(--font-pacifico), ui-rounded, cursive;
-  font-weight: 400;
-  letter-spacing: 0;
-}
-
-/* The pink script wordmark treatment, with a soft cream rim like the logo ribbon */
-.wordmark {
-  font-family: var(--font-pacifico), cursive;
-  color: var(--pink);
-  text-shadow: 1.5px 1.5px 0 rgba(255, 255, 255, 0.9), 3px 3px 0 rgba(216, 91, 132, 0.25);
-}
-.wordmark-cream {
-  color: var(--bone);
-  text-shadow: 1.5px 1.5px 0 rgba(37, 110, 122, 0.4), 3px 3px 0 rgba(0, 0, 0, 0.15);
-}
-
-/* Small-caps eyebrow above section headings (the menu-board "PICK YOUR VIBE" cue) */
-.eyebrow {
-  font-family: var(--font-fredoka), sans-serif;
-  text-transform: uppercase;
-  letter-spacing: 0.2em;
-  font-size: 0.76rem;
-  font-weight: 600;
-  color: var(--magenta-deep); /* was --magenta (3.5:1 on cream); deep reads 4.7:1 (WCAG AA) */
-}
-.eyebrow-on-dark { color: var(--lemon-light); } /* --lemon was 3.8:1 on teal-deep */
-
-.section-padding { padding: 5.5rem 1rem; }
-@media (max-width: 768px) {
-  .section-padding { padding: 3.5rem 1rem; }
-}
-
-/* ---- Buttons ---- */
-
-/* Primary "pop" CTA — chunky candy button that presses into its shadow */
-.btn-pop {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  font-family: var(--font-fredoka), sans-serif;
-  font-weight: 600;
-  letter-spacing: 0.01em;
-  color: var(--bone);
-  background-color: var(--magenta-deep); /* was --magenta (3.7:1 w/ cream text); deep reads 5.0:1 (WCAG AA) */
-  border: 2px solid var(--charcoal);
-  border-radius: 9999px;
-  padding: 0.8rem 1.9rem;
-  box-shadow: 4px 4px 0 var(--charcoal);
-  transition: transform 0.14s ease, box-shadow 0.14s ease, background-color 0.25s ease;
-}
-.btn-pop:hover {
-  background-color: var(--magenta-ink);
-  transform: translate(2px, 2px);
-  box-shadow: 2px 2px 0 var(--charcoal);
-}
-.btn-pop:active { transform: translate(4px, 4px); box-shadow: 0 0 0 var(--charcoal); }
-
-/* Teal variant — the "SODA POP SHOP" banner energy, for secondary primary actions */
-.btn-teal {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  font-family: var(--font-fredoka), sans-serif;
-  font-weight: 600;
-  color: var(--bone);
-  background-color: var(--teal-deep); /* was --teal (3.1:1 w/ cream text); deep reads 5.4:1 (WCAG AA) */
-  border: 2px solid var(--charcoal);
-  border-radius: 9999px;
-  padding: 0.8rem 1.9rem;
-  box-shadow: 4px 4px 0 var(--charcoal);
-  transition: transform 0.14s ease, box-shadow 0.14s ease, background-color 0.25s ease;
-}
-.btn-teal:hover {
-  background-color: #1C5560; /* a touch deeper than --teal-deep for the hover press (7.7:1) */
-  transform: translate(2px, 2px);
-  box-shadow: 2px 2px 0 var(--charcoal);
-}
-.btn-teal:active { transform: translate(4px, 4px); box-shadow: 0 0 0 var(--charcoal); }
-
-/* Outline button — low-emphasis actions */
-.btn-outline {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  font-family: var(--font-fredoka), sans-serif;
-  font-weight: 600;
-  color: var(--charcoal);
-  background-color: transparent;
-  border: 2px solid var(--charcoal);
-  border-radius: 9999px;
-  padding: 0.8rem 1.7rem;
-  transition: background-color 0.2s ease, color 0.2s ease, transform 0.14s ease;
-}
-.btn-outline:hover { background-color: var(--charcoal); color: var(--bone); transform: translateY(-1px); }
-/* On dark backgrounds */
-.btn-outline-cream { color: var(--bone); border-color: var(--bone); }
-.btn-outline-cream:hover { background-color: var(--bone); color: var(--charcoal); }
-
-/* ---- Cards ---- */
-
-/* Feature / menu card — paper panel with a candy outline that lifts + tints on hover */
-.card-pop {
-  background-color: var(--paper);
-  border: 2px solid var(--charcoal);
-  border-radius: 1.25rem;
-  box-shadow: 5px 5px 0 rgba(240, 121, 159, 0.55);
-  transition: transform 0.22s cubic-bezier(0.34, 1.5, 0.64, 1), box-shadow 0.22s ease;
-}
-.card-pop:hover {
-  transform: translateY(-4px);
-  box-shadow: 8px 10px 0 rgba(240, 121, 159, 0.6);
-}
-/* Accent-shadow variants so gridded cards can alternate color like the menu boards */
-.card-pop-teal { box-shadow: 5px 5px 0 rgba(62, 154, 166, 0.5); }
-.card-pop-teal:hover { box-shadow: 8px 10px 0 rgba(62, 154, 166, 0.55); }
-.card-pop-lemon { box-shadow: 5px 5px 0 rgba(223, 169, 31, 0.5); }
-.card-pop-lemon:hover { box-shadow: 8px 10px 0 rgba(223, 169, 31, 0.55); }
-
-/* Soft card — the airier, borderless pastel panel (about pages, quieter grids) */
-.card-soft {
-  background-color: var(--paper);
-  border: 1.5px solid var(--border);
-  border-radius: 1.25rem;
-  box-shadow: 0 12px 28px -20px rgba(43, 38, 48, 0.4);
-  transition: transform 0.22s cubic-bezier(0.34, 1.4, 0.64, 1), box-shadow 0.22s ease, border-color 0.22s ease;
-}
-.card-soft:hover {
-  transform: translateY(-4px);
-  border-color: var(--pink);
-  box-shadow: 0 22px 38px -22px rgba(43, 38, 48, 0.45);
-}
-
-/* Gold/lemon price pill for menu items */
-.price-tag {
-  display: inline-flex;
-  align-items: center;
-  font-family: var(--font-fredoka), sans-serif;
-  font-weight: 600;
-  font-size: 0.9rem;
-  color: var(--charcoal);
-  background-color: var(--lemon-soft);
-  border: 1.5px solid var(--lemon-deep);
-  border-radius: 9999px;
-  padding: 0.12rem 0.7rem;
-  white-space: nowrap;
-}
-
-/* ---- Badges / chips ---- */
-.badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  font-family: var(--font-fredoka), sans-serif;
-  font-weight: 600;
-  font-size: 0.76rem;
-  letter-spacing: 0.02em;
-  color: var(--magenta-ink); /* was --magenta-deep (4.3:1 on pink-soft); ink reads 4.8:1 (WCAG AA) */
-  background-color: var(--pink-soft);
-  border-radius: 9999px;
-  padding: 0.3rem 0.85rem;
-}
-.badge-teal { color: var(--teal-deep); background-color: var(--teal-soft); }
-.badge-lemon { color: var(--lemon-deep); background-color: var(--lemon-soft); }
-.badge-on-dark { background-color: rgba(251, 246, 234, 0.16); color: var(--bone); }
-.badge-dot { width: 0.45rem; height: 0.45rem; border-radius: 9999px; background: currentColor; }
-
-/* ---- Decorative bits ---- */
-
-/* Divider: a hairline with a center sparkle (the logo's twinkles) */
-.divider-pop {
-  width: 6rem;
-  height: 2px;
-  background: linear-gradient(to right, transparent, var(--pink), transparent);
-  position: relative;
-}
-.divider-pop::after {
-  content: "✦";
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  color: var(--magenta);
-  font-size: 0.9rem;
-  background: var(--cream);
-  padding: 0 0.5rem;
-}
-.divider-pop-on-paper::after { background: var(--paper); }
-
-/* Hide scrollbars on horizontal strips (menu category rails) */
-.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-.no-scrollbar::-webkit-scrollbar { display: none; }
-
-/* Suppress the native search "clear" X — we render our own branded button. */
-.no-native-clear::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; }
-
-/* iOS Safari zooms the page in whenever a focused form control's font-size is
-   under 16px. On touch devices, force every control to 16px so focusing a field
-   never triggers that zoom. Desktop (fine pointer) keeps its denser sizing. */
-@media (pointer: coarse) {
-  input,
-  select,
-  textarea {
-    font-size: 16px !important;
+  /* The cursor's ring, 3:1 on every ground: magenta on cream and paper, lemon on the teal bands, cyan at Big Poppa's. */
+  :is(a, button, input, select, textarea, [tabindex="0"]):focus-visible {
+    outline: 3px solid var(--ring, var(--magenta));
+    outline-offset: 2px;
+    /* It's there at once: fading in, it would start as cream on cream. */
+    transition-property: background-color, border-color, box-shadow, color, transform, opacity;
+  }
+  /* Where the cursor is put to be read from, not to be used. */
+  [tabindex="-1"]:focus {
+    outline: none;
   }
 }
 
-/* Subtle dotted texture — the fizzy-bubble vibe */
-.dot-texture {
-  background-image: radial-gradient(var(--pink) 1.4px, transparent 1.4px);
-  background-size: 24px 24px;
-}
-.dot-texture-teal {
-  background-image: radial-gradient(var(--teal) 1.4px, transparent 1.4px);
-  background-size: 24px 24px;
+@layer components {
+  .skip-link {
+    position: fixed;
+    top: 0;
+    left: 1rem;
+    z-index: 60;
+    transform: translateY(-120%);
+    padding: 0.7rem 1.2rem;
+    border-radius: 0 0 var(--radius-field) var(--radius-field);
+    font-family: var(--font-fredoka), sans-serif;
+    font-weight: 600;
+    color: var(--bone);
+    background-color: var(--charcoal);
+    transition: transform 0.2s ease;
+  }
+  .skip-link:focus { transform: translateY(0); }
+
+  .on-teal {
+    --ring: var(--lemon);
+    background-color: var(--teal-deep);
+  }
+
+  /* ---- Words ---- */
+
+  /* The shop's name, in pink with the logo ribbon's cream rim; in cream on the dark bands. */
+  .wordmark {
+    font-family: var(--font-pacifico), cursive;
+    color: var(--pink);
+    text-shadow: 1.5px 1.5px 0 rgba(255, 255, 255, 0.9), 3px 3px 0 rgba(216, 91, 132, 0.25);
+  }
+  .on-teal .wordmark {
+    color: var(--bone);
+    text-shadow: 1.5px 1.5px 0 rgba(37, 110, 122, 0.4), 3px 3px 0 rgba(0, 0, 0, 0.15);
+  }
+
+  .eyebrow {
+    font-family: var(--font-fredoka), sans-serif;
+    font-size: 0.76rem;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--magenta-deep);
+  }
+  .on-teal .eyebrow { color: var(--lemon-light); }
+  .callout .eyebrow { color: var(--magenta-ink); }
+
+  .divider {
+    position: relative;
+    width: 6rem;
+    height: 2px;
+    background: linear-gradient(to right, transparent, var(--pink), transparent);
+  }
+  .divider::after {
+    content: "✦";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    padding: 0 0.5rem;
+    font-size: 0.9rem;
+    color: var(--magenta);
+    background: var(--cream);
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.3rem 0.85rem;
+    border-radius: 9999px;
+    font-family: var(--font-fredoka), sans-serif;
+    font-size: 0.76rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+  }
+  .badge-pink { color: var(--magenta-ink); background-color: var(--pink-soft); }
+  .badge-teal { color: var(--teal-deep); background-color: var(--teal-soft); }
+  .badge-dark { color: var(--bone); background-color: var(--charcoal); }
+  .badge-dot::before {
+    content: "";
+    width: 0.45rem;
+    height: 0.45rem;
+    border-radius: 9999px;
+    background: currentColor;
+  }
+
+  .price-tag {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.12rem 0.7rem;
+    border: 1.5px solid var(--lemon-deep);
+    border-radius: 9999px;
+    font-family: var(--font-fredoka), sans-serif;
+    font-size: 0.95rem;
+    font-weight: 600;
+    white-space: nowrap;
+    background-color: var(--lemon-soft);
+  }
+  .price-was { font-weight: 500; color: var(--stone); }
+  .sale-chip {
+    display: inline-flex;
+    padding: 0.1rem 0.55rem;
+    border: 1.5px solid var(--magenta-ink);
+    border-radius: 9999px;
+    font-family: var(--font-fredoka), sans-serif;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    color: var(--magenta-ink);
+    background: var(--pink-soft);
+  }
+
+  /* ---- Buttons ---- */
+
+  /* A candy button that presses into its own shadow. */
+  .btn-pop,
+  .btn-teal,
+  .btn-line,
+  .btn-cream,
+  .btn-locked {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: var(--button-room, 0.8rem 1.9rem);
+    border: var(--outline-width) solid var(--button-edge, var(--charcoal));
+    border-radius: 9999px;
+    font-family: var(--font-fredoka), sans-serif;
+    font-size: var(--button-text, 1rem);
+    font-weight: 600;
+    line-height: var(--button-line, 1.5);
+    text-align: center;
+    transition: transform 0.14s ease, box-shadow 0.14s ease, background-color 0.25s ease, color 0.2s ease;
+  }
+  .btn-pop,
+  .btn-teal {
+    color: var(--bone);
+    box-shadow: var(--shadow-pop);
+  }
+  .btn-pop { letter-spacing: 0.01em; background-color: var(--magenta-deep); }
+  .btn-pop:hover { background-color: var(--magenta-ink); }
+  .btn-teal { background-color: var(--teal-deep); }
+  .btn-teal:hover { background-color: var(--teal-dark); }
+  :is(.btn-pop, .btn-teal):hover { transform: translate(2px, 2px); box-shadow: var(--shadow-button); }
+  :is(.btn-pop, .btn-teal):active { transform: translate(4px, 4px); box-shadow: none; }
+  .btn-line,
+  .btn-cream { --button-room: 0.8rem 1.7rem; }
+  .btn-line:hover { color: var(--bone); background-color: var(--charcoal); transform: translateY(-1px); }
+  .btn-cream { --button-edge: var(--bone); color: var(--bone); }
+  .btn-cream:hover { color: var(--charcoal); background-color: var(--bone); transform: translateY(-1px); }
+  .btn-locked { border: 2px dashed var(--stone); color: var(--ash); background-color: var(--border); cursor: not-allowed; }
+  .btn-small { --button-text: 0.875rem; --button-line: 1.4286; }
+  :is(.btn-pop, .btn-line):is(:disabled, [aria-disabled="true"]) { opacity: 0.6; box-shadow: none; cursor: not-allowed; }
+
+  .round-btn { display: inline-flex; align-items: center; justify-content: center; border-radius: 9999px; line-height: 1; }
+  .round-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  /* A bigger area to press than what's drawn. */
+  .tap { position: relative; }
+  .tap::after { content: ""; position: absolute; inset: -0.35rem 0; }
+
+  /* ---- Cards ---- */
+
+  .card {
+    border: var(--outline-width) solid var(--charcoal);
+    border-radius: var(--radius-card);
+    background: var(--card-ground, var(--paper));
+    box-shadow: 5px 5px 0 var(--card-shade, var(--pink-shade));
+    transition: transform 0.22s cubic-bezier(0.34, 1.5, 0.64, 1), box-shadow 0.22s ease;
+  }
+  .card:hover { transform: translateY(-4px); box-shadow: 8px 10px 0 var(--card-shade-up, var(--pink-shade-up)); }
+  .card-teal { --card-shade: var(--teal-shade); --card-shade-up: var(--teal-shade-up); }
+  .card-lemon { --card-shade: var(--lemon-shade); --card-shade-up: var(--lemon-shade-up); }
+  .card-candy { --card-ground: var(--candy); }
+
+  /* A callout across the page, on the pink-to-lemon wash. */
+  .callout {
+    border: var(--outline-width) solid var(--charcoal);
+    border-radius: var(--radius-photo);
+    background: var(--candy-wide);
+    box-shadow: var(--callout-shadow, 6px 6px 0 var(--charcoal));
+  }
+  .callout-big { --callout-shadow: 8px 8px 0 var(--charcoal); }
+
+  /* A photo in a charcoal line with a hard shadow. */
+  .photo {
+    border: var(--outline-width) solid var(--photo-line, var(--charcoal));
+    border-radius: var(--photo-corner, var(--radius-photo));
+    box-shadow: var(--photo-drop, 8px 10px 0) var(--photo-shade, var(--pink-shade));
+  }
+  .photo-teal { --photo-shade: var(--teal-shade); }
+  .photo-bone { --photo-line: var(--bone); --photo-shade: var(--magenta-shade); }
+  .photo-big { --photo-corner: 1.75rem; }
+  .photo-small { --photo-corner: var(--radius-card); --photo-drop: 5px 5px 0; }
+  .photo-map { --photo-drop: 6px 6px 0; }
+
+  /* What a size costs, on the menu. */
+  .tier {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.375rem;
+    padding: 0.375rem 0.875rem;
+    border: var(--outline-width) solid var(--charcoal);
+    border-radius: 9999px;
+    font-size: 0.875rem;
+    line-height: 1.4286;
+    background: var(--paper);
+    box-shadow: var(--shadow-button);
+  }
+
+  /* Something to know, in a line. */
+  .note { padding: 0.5rem 0.75rem; border-radius: 0.5rem; font-size: 0.875rem; line-height: 1.4286; }
+  .note-teal { color: var(--teal-deep); background-color: var(--teal-soft); }
+  .note-pink { color: var(--magenta-ink); background-color: var(--pink-soft); }
+
+  /* ---- Picking one of a few ---- */
+
+  .pill {
+    display: inline-block;
+    padding: var(--pill-room, 0.375rem 1rem);
+    border: var(--pill-line, 1.5px) solid var(--border);
+    border-radius: 9999px;
+    font-family: var(--font-fredoka), sans-serif;
+    font-size: var(--pill-text, 0.875rem);
+    font-weight: 600;
+    line-height: var(--pill-high, 1.4286);
+    background-color: var(--paper);
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  }
+  .pill-small { --pill-room: 0.25rem 0.75rem; --pill-text: 0.75rem; --pill-high: 1.3333; --pill-ink: var(--charcoal); }
+  .pill-big { --pill-room: 0.5rem 1rem; --pill-line: 2px; }
+  .pill[aria-pressed="true"] { border-color: var(--magenta); color: var(--pill-ink, var(--magenta-ink)); background-color: var(--pink-soft); }
+  .pill:disabled { color: var(--stone); cursor: not-allowed; }
+  .pill-small:disabled { text-decoration: line-through; }
+  .pill-big:disabled { opacity: 0.55; }
+
+  .choice {
+    flex: 1;
+    padding: 0.625rem 1rem;
+    border: var(--outline-width) solid var(--charcoal);
+    border-radius: 9999px;
+    font-family: var(--font-fredoka), sans-serif;
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.4286;
+    background-color: var(--paper);
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  }
+  .choice[aria-pressed="true"] { color: var(--magenta-ink); background-color: var(--pink-soft); box-shadow: var(--shadow-button); }
+  .choice:disabled { border: 2px dashed var(--stone); color: var(--ash); background-color: var(--border); box-shadow: none; cursor: not-allowed; }
+
+  /* ---- Boxes ---- */
+
+  .box {
+    display: block;
+    width: 100%;
+    padding: 0.625rem 1rem;
+    border: var(--outline-width) solid var(--charcoal);
+    border-radius: var(--radius-field);
+    font-family: var(--font-nunito), sans-serif;
+    font-size: 1rem;
+    background-color: var(--paper);
+    box-shadow: var(--shadow-button);
+  }
+  textarea.box { resize: none; }
+  select.box { padding-right: 2.25rem; appearance: none; }
+  select.box:has(option[value=""]:checked) { color: var(--stone); }
+  .box option { color: var(--charcoal); }
+  .box[autocapitalize="characters"] { text-transform: uppercase; }
+  .box:disabled { border: 2px dashed var(--stone); color: var(--ash); background-color: var(--border); box-shadow: none; opacity: 1; cursor: not-allowed; }
+  .problem { font-size: 0.875rem; font-weight: 600; line-height: 1.4286; color: var(--magenta-ink); }
+
+  /* The search and the filters over the drinks. 16px on anything touched, or an iPhone zooms in. */
+  .filter {
+    width: 100%;
+    padding: 0.5rem 2.25rem 0.5rem 1rem;
+    border: var(--outline-width) solid var(--charcoal);
+    border-radius: 9999px;
+    font-family: var(--font-fredoka), sans-serif;
+    font-size: 1rem;
+    line-height: 1.5;
+    background-color: var(--paper);
+    box-shadow: var(--shadow-button);
+    appearance: none;
+  }
+  select.filter { font-weight: 600; }
+  input.filter { padding: 0.5rem 2.5rem 0.5rem 2.25rem; }
+  .filter::-webkit-search-cancel-button { display: none; }
+  @media (min-width: 640px) and (pointer: fine) {
+    .filter { font-size: 0.875rem; line-height: 1.4286; }
+  }
+
+  .switch {
+    position: relative;
+    flex: none;
+    width: 44px;
+    height: 26px;
+    border: var(--outline-width) solid var(--charcoal);
+    border-radius: 9999px;
+    background: var(--border);
+    transition: background-color 0.2s ease;
+  }
+  .switch::after {
+    content: "";
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 18px;
+    height: 18px;
+    border-radius: 9999px;
+    background: var(--paper);
+    box-shadow: 0 0 0 1.5px var(--charcoal);
+    transition: transform 0.2s ease;
+  }
+  [aria-checked="true"] > .switch { background: var(--magenta-deep); }
+  [aria-checked="true"] > .switch::after { transform: translateX(18px); }
+
+  .stepper { display: inline-flex; align-items: center; border: 1.5px solid var(--border); border-radius: 9999px; }
+  .stepper-count { box-sizing: content-box; min-width: 1ch; padding: 0.125rem 0.5rem; border-radius: 9999px; font-weight: 600; text-align: center; }
+
+  /* Google's and Square's own: the badge would cover the page (its notice stands at the form instead), and the card
+     field keeps an empty line under it. */
+  .grecaptcha-badge { visibility: hidden; }
+  .card-field { min-height: 3.5rem; padding: 0.25rem; border: var(--outline-width) solid var(--charcoal); border-radius: var(--radius-field); background-color: var(--paper); }
+  .card-field .sq-card-message:not(.sq-card-message-error) { display: none; }
+
+  /* ---- Grounds ---- */
+
+  .section-room { padding: 5.5rem 1rem; }
+  @media (max-width: 768px) {
+    .section-room { padding: 3.5rem 1rem; }
+  }
+
+  /* The fizz: dots under a wash that clears them behind the words. */
+  .dots {
+    position: relative;
+    overflow: hidden;
+    background-color: var(--dots-ground, transparent);
+    background-image: radial-gradient(var(--dots-color, var(--pink)) 1.4px, transparent 1.4px);
+    background-size: 24px 24px;
+  }
+  .dots::before { content: ""; position: absolute; inset: 0; }
+  .dots-pink::before { background: linear-gradient(180deg, var(--pink-soft) 0%, var(--cream) var(--wash-end, 70%)); opacity: var(--wash, 0.8); }
+  .dots-home { --wash-end: 62%; --wash: 0.85; }
+  .dots-lemon::before { background: linear-gradient(180deg, var(--lemon-soft) 0%, var(--cream) 70%); opacity: 0.8; }
+  .dots-teal::before { background: linear-gradient(180deg, var(--teal-soft) 0%, var(--cream) 68%); opacity: 0.75; }
+  .dots-spot { --dots-ground: var(--pink-soft); --dots-color: var(--teal); }
+  .dots-spot::before { background: radial-gradient(62% 68% at 50% 48%, rgba(252, 248, 236, 0.95) 0%, rgba(251, 221, 231, 0.82) 46%, rgba(251, 221, 231, 0) 80%); }
+
+  /* Soft light from the corners of the dark bands: pink from the top right, lemon from the bottom left. */
+  .glow-pink::before,
+  .glow-lemon::after { content: ""; position: absolute; border-radius: 9999px; filter: blur(64px); pointer-events: none; }
+  .glow-pink::before {
+    top: 0;
+    right: 0;
+    width: var(--glow-size, 500px);
+    height: var(--glow-size, 500px);
+    background: radial-gradient(circle, var(--pink) 0%, transparent 70%);
+    opacity: var(--glow, 0.2);
+    transform: translate(30%, -30%);
+  }
+  .glow-lemon::after {
+    bottom: 0;
+    left: 0;
+    width: 420px;
+    height: 420px;
+    background: radial-gradient(circle, var(--lemon) 0%, transparent 70%);
+    opacity: var(--glow-low, 0.12);
+    transform: translate(-30%, 30%);
+  }
+  .glow-menu { --glow: 0.3; --glow-low: 0.25; }
+  .glow-band { --glow-size: 420px; --glow: 0.25; }
+
+  /* What stays on top while the page scrolls under it. */
+  .glass { background-color: var(--cream-glass); backdrop-filter: blur(12px); }
+  .glass-teal { border-top: 1px solid var(--lemon-edge); background-color: var(--teal-glass); backdrop-filter: blur(8px); }
+
+  /* The shop's sign over the photo, hung from its hook. */
+  .sign {
+    border: var(--outline-width) solid var(--charcoal);
+    border-radius: 1rem;
+    background: var(--paper);
+    box-shadow: 6px 7px 0 var(--sign-shade, var(--pink-shade-up));
+    transform: rotate(-1.5deg);
+  }
+  .sign-open { --sign-shade: var(--leaf-shade); }
+
+  .no-scrollbar { scrollbar-width: none; }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+
+  /* ---- Motion ---- */
+
+  .twinkle { animation: twinkle 3s ease-in-out infinite; }
+  .fade-in-up { animation: fadeInUp 0.6s ease-out both; }
+  .stagger-1 { animation-delay: 0.1s; }
+  .stagger-2 { animation-delay: 0.2s; }
+  .stagger-3 { animation-delay: 0.3s; }
+  .stagger-4 { animation-delay: 0.4s; }
+
+  /* ---- Big Poppa's Kettle Corn ----
+     The shop's popcorn brand has a look of its own, from its neon logo (cyan, lime and pink on black), the shop's brick
+     wall and the black-and-gold Elite Eats label. */
+
+  .bp-scope {
+    --bp-black: #0a0a0c;
+    --bp-ink: #08080a;
+    --bp-cyan: #2fe3f0;
+    --bp-lime: #b4f52a;
+    --bp-pink: #ff2f92;
+    --bp-yellow: #f2e520;
+    --bp-purple: #a25cff;
+    --bp-gold: #d8b45a;
+    --bp-gold-soft: #efd9a0;
+    --bp-gold-ink: #1c150a;
+    --bp-bone: #f4f1ea;
+    --bp-muted: #a7a2b0;
+    --ring: var(--bp-cyan);
+    color: var(--bp-bone);
+    background-color: var(--bp-black);
+  }
+  /* The neon a piece is painted in, and the second one behind its letters. */
+  .neon-cyan { --neon: var(--bp-cyan); }
+  .neon-lime { --neon: var(--bp-lime); }
+  .neon-pink { --neon: var(--bp-pink); }
+  .neon-yellow { --neon: var(--bp-yellow); }
+  .neon-purple { --neon: var(--bp-purple); }
+  .neon-gold { --neon: var(--bp-gold); }
+  .neon-bone { --neon: var(--bp-bone); }
+  .behind-cyan { --neon-behind: var(--bp-cyan); }
+  .behind-lime { --neon-behind: var(--bp-lime); }
+  .behind-pink { --neon-behind: var(--bp-pink); }
+  .behind-purple { --neon-behind: var(--bp-purple); }
+  .behind-dark { --neon-behind: #1c1405; }
+  .bp-drips { filter: drop-shadow(0 2px 7px var(--neon)); }
+  .bp-scope p { color: var(--bp-words, var(--bp-muted)); }
+  .bp-words { --bp-words: var(--bp-bone); opacity: 0.85; }
+
+  .bp-graffiti { font-family: var(--font-bangers), var(--font-fredoka), sans-serif; letter-spacing: 0.02em; line-height: 0.95; }
+  .bp-tag { font-family: var(--font-marker), var(--font-pacifico), cursive; }
+  .bp-tag-lime { text-shadow: 0 0 5px rgba(180, 245, 42, 0.6), 0 0 18px rgba(180, 245, 42, 0.35); }
+  .bp-tag-pink { text-shadow: 0 0 5px rgba(255, 47, 146, 0.7), 0 0 20px rgba(255, 47, 146, 0.42); }
+  .bp-tag-gold { --bp-words: var(--bp-gold-soft); }
+
+  /* Bubble-tag lettering: a dark outline behind it and a block shadow in a second color. */
+  .bp-throw {
+    font-family: var(--font-bangers), var(--font-fredoka), sans-serif;
+    font-weight: 400;
+    letter-spacing: var(--throw-spacing, 0.02em);
+    color: var(--neon);
+    -webkit-text-stroke: var(--throw-stroke, 3px) var(--bp-ink);
+    paint-order: stroke fill;
+    text-shadow: var(--throw-drop, 3px 3px 0 var(--neon-behind), 4px 4px 0 rgba(0, 0, 0, 0.55), 7px 8px 14px rgba(0, 0, 0, 0.5));
+    transform: rotate(var(--throw-tilt, -2deg));
+  }
+  .bp-throw-name { --throw-spacing: 0.015em; }
+  .bp-throw-under { --throw-spacing: 0.015em; --throw-tilt: 2deg; }
+  .bp-throw-huge {
+    --throw-stroke: 5px;
+    --throw-drop: 5px 5px 0 var(--neon-behind), 7px 7px 0 rgba(0, 0, 0, 0.6), 11px 13px 20px rgba(0, 0, 0, 0.55);
+  }
+
+  .bp-spray {
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(rgba(255, 47, 146, 0.12) 1.5px, transparent 1.7px), radial-gradient(rgba(47, 227, 240, 0.09) 1.5px, transparent 1.7px);
+    background-size: 28px 28px, 44px 44px;
+    background-position: 0 0, 14px 14px;
+  }
+  .bp-brick {
+    background-color: #1a1013;
+    background-image:
+      linear-gradient(335deg, rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0.55)),
+      linear-gradient(90deg, rgba(0, 0, 0, 0.4) 2px, transparent 2px),
+      linear-gradient(rgba(0, 0, 0, 0.4) 2px, transparent 2px),
+      linear-gradient(90deg, rgba(255, 120, 90, 0.05) 1px, transparent 1px);
+    background-size: auto, 62px 26px, 62px 26px, 31px 26px;
+    background-position: 0 0, 0 0, 0 0, 31px 13px;
+  }
+  .bp-concrete {
+    background-color: #101013;
+    background-image:
+      radial-gradient(120px 90px at 15% 20%, rgba(255, 255, 255, 0.035), transparent 70%),
+      radial-gradient(160px 120px at 80% 30%, rgba(0, 0, 0, 0.45), transparent 70%),
+      radial-gradient(140px 110px at 60% 80%, rgba(255, 255, 255, 0.03), transparent 70%),
+      radial-gradient(200px 160px at 30% 90%, rgba(0, 0, 0, 0.5), transparent 70%);
+  }
+  .bp-gold-room { background-color: #0c0a06; }
+  .bp-gold-room::before { content: ""; position: absolute; inset: 0; background: radial-gradient(60% 60% at 70% 30%, rgba(216, 180, 90, 0.18) 0%, transparent 70%); opacity: 0.6; }
+  .bp-dim { position: absolute; inset: 0; background-color: rgba(10, 10, 12, 0.72); }
+  .bp-dusk { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(10, 10, 12, 0.35) 0%, rgba(10, 10, 12, 0.9) 100%); }
+  .bp-glow { position: absolute; border-radius: 9999px; background: var(--glow-paint, var(--neon)); filter: blur(60px); pointer-events: none; }
+  .bp-glow-soft { --glow-paint: radial-gradient(circle, var(--neon) 0%, transparent 65%); }
+
+  /* A swipe of the marker behind a small label, with ragged edges. */
+  .bp-swipe {
+    position: relative;
+    display: inline-block;
+    isolation: isolate;
+    padding: 0.15rem 0.7rem;
+    font-family: var(--font-bangers), var(--font-fredoka), sans-serif;
+    font-size: 1.125rem;
+    letter-spacing: 0.02em;
+    line-height: 0.95;
+    color: var(--bp-black);
+  }
+  .bp-swipe::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--neon);
+    opacity: 0.9;
+    clip-path: polygon(2% 12%, 20% 4%, 46% 10%, 72% 2%, 96% 8%, 99% 40%, 97% 74%, 99% 94%, 74% 90%, 48% 97%, 22% 91%, 3% 96%, 1% 62%, 3% 34%);
+    transform: rotate(-1.5deg);
+  }
+
+  .bp-btn,
+  .bp-btn-line,
+  .bp-btn-gold {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.72rem 1.7rem;
+    border: 2px solid var(--neon);
+    border-radius: 9999px;
+    font-family: var(--font-bangers), sans-serif;
+    font-size: 1.05rem;
+    letter-spacing: 0.05em;
+    text-align: center;
+    color: var(--bp-black);
+    background-color: var(--neon);
+    transition: transform 0.15s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+  }
+  :is(.bp-btn, .bp-btn-line, .bp-btn-gold):hover { transform: translateY(-2px); }
+  :is(.bp-btn, .bp-btn-line, .bp-btn-gold):active { transform: none; }
+  .bp-btn { --neon: var(--bp-pink); box-shadow: 0 0 18px rgba(255, 47, 146, 0.5); }
+  .bp-btn:hover { box-shadow: 0 0 30px rgba(255, 47, 146, 0.85); }
+  .bp-btn-line { --neon: var(--bp-cyan); color: var(--bp-cyan); background-color: transparent; box-shadow: 0 0 14px rgba(47, 227, 240, 0.3); }
+  .bp-btn-line:hover { background-color: rgba(47, 227, 240, 0.12); box-shadow: 0 0 26px rgba(47, 227, 240, 0.6); }
+  .bp-btn-gold { --neon: var(--bp-gold); color: var(--bp-gold-ink); box-shadow: 0 0 18px rgba(216, 180, 90, 0.4); }
+  .bp-btn-gold:hover { background-color: var(--bp-gold-soft); box-shadow: 0 0 28px rgba(216, 180, 90, 0.7); }
+
+  /* A flavor on a sticker, slapped on the wall; under the pointer it straightens. */
+  .bp-sticker {
+    display: inline-block;
+    padding: 0.5rem 1.05rem 0.4rem;
+    border: 2.5px solid var(--bp-ink);
+    border-radius: 12px;
+    font-family: var(--font-bangers), sans-serif;
+    font-size: clamp(1.05rem, 0.9rem + 1.3vw, 1.85rem);
+    letter-spacing: 0.03em;
+    line-height: 1;
+    color: var(--bp-ink);
+    background-color: var(--neon);
+    box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.6);
+    transform: rotate(var(--sticker-tilt));
+    transition: transform 0.16s ease, box-shadow 0.16s ease;
+  }
+  .bp-sticker:hover { transform: translateY(-3px) scale(1.05); box-shadow: 5px 6px 0 rgba(0, 0, 0, 0.6); }
+
+  /* A photo taped to the wall. */
+  .bp-flyer {
+    overflow: hidden;
+    border: 5px solid var(--bp-bone);
+    border-radius: var(--flyer-corner, 10px);
+    box-shadow: var(--flyer-shadow, 0 20px 44px -18px rgba(0, 0, 0, 0.85));
+  }
+  .bp-flyer-small { --flyer-corner: 8px; --flyer-shadow: 0 18px 38px -16px rgba(0, 0, 0, 0.8); }
+  .bp-tape::before {
+    content: "";
+    position: absolute;
+    top: -0.625rem;
+    left: 50%;
+    z-index: 10;
+    width: 70px;
+    height: 24px;
+    border-inline: 1px solid;
+    border-color: transparent rgba(0, 0, 0, 0.15) transparent rgba(255, 255, 255, 0.35);
+    background: linear-gradient(180deg, rgba(244, 238, 205, 0.62), rgba(224, 216, 170, 0.5));
+    box-shadow: 0 1px 5px rgba(0, 0, 0, 0.35);
+    transform: translateX(-50%) rotate(-3deg);
+  }
+  .bp-gold-photo { border-radius: var(--radius-photo); box-shadow: 0 24px 60px -20px rgba(216, 180, 90, 0.55); }
+  .bp-gold-line { border: 1.5px solid rgba(216, 180, 90, 0.45); }
+  .bp-logo { filter: drop-shadow(0 0 34px rgba(47, 227, 240, 0.35)); }
+  .bp-name { letter-spacing: 0.02em; text-shadow: 2px 2px 0 rgba(0, 0, 0, 0.28); }
 }
 
-/* A slow twinkle for the sparkle accents */
 @keyframes twinkle {
   0%, 100% { opacity: 0.35; transform: scale(0.85); }
   50% { opacity: 1; transform: scale(1.1); }
 }
-.twinkle { animation: twinkle 3s ease-in-out infinite; }
-
-/* ---- Entrance animations ---- */
 @keyframes fadeInUp {
   from { opacity: 0; transform: translateY(20px); }
-  to { opacity: 1; transform: translateY(0); }
 }
-.fade-in-up { animation: fadeInUp 0.6s ease-out forwards; opacity: 0; }
 
-.stagger-1 { animation-delay: 0.1s; }
-.stagger-2 { animation-delay: 0.2s; }
-.stagger-3 { animation-delay: 0.3s; }
-.stagger-4 { animation-delay: 0.4s; }
-.stagger-5 { animation-delay: 0.5s; }
-
+/* For people who turned motion off, everything is in its place at once. */
 @media (prefers-reduced-motion: reduce) {
-  .fade-in-up, .twinkle { animation: none; opacity: 1; }
-  .pop-switch, .pop-switch::after { transition: none; }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .twinkle { animation: none; }
 }
-
-/* Switch (on/off choices in the drink builder): a pill track with a cream knob,
-   inked like the cards; on = magenta-deep. */
-.pop-switch {
-  appearance: none; flex: none; position: relative; width: 44px; height: 26px; margin: 0;
-  border: 2px solid var(--charcoal); border-radius: 999px; background: var(--border);
-  cursor: pointer; transition: background-color 0.2s ease;
-}
-.pop-switch::after {
-  content: ''; position: absolute; top: 2px; left: 2px; width: 18px; height: 18px;
-  border-radius: 999px; background: var(--paper); box-shadow: 0 0 0 1.5px var(--charcoal);
-  transition: transform 0.2s ease;
-}
-.pop-switch:checked { background: var(--magenta-deep); }
-.pop-switch:checked::after { transform: translateX(18px); }
-
-/* ============================================================================
-   BIG POPPA'S KETTLE CORN — neon graffiti sub-brand
-   A self-contained "world" that lives on the /big-poppas page only. Everything
-   is namespaced under .bp-scope so none of it bleeds into the pastel Soady
-   Poppers theme. Pulled from the brand: neon logo (cyan / lime / hot-pink on
-   black), spray-splatter coasters, brick-and-pipe shop, cassette-tape wall,
-   and the black-and-gold "Elite Eats" premium line.
-   ========================================================================== */
-.bp-scope {
-  --bp-black: #0a0a0c;       /* base canvas */
-  --bp-panel: #17161b;       /* cards + raised surfaces */
-  --bp-panel-2: #201d26;     /* alt panel */
-  --bp-cyan: #2fe3f0;        /* electric cyan — the logo's "BIG POPPA'S" */
-  --bp-lime: #b4f52a;        /* neon lime — the "KETTLE CORN" tag */
-  --bp-pink: #ff2f92;        /* hot magenta — the splatter + popcorn cloud */
-  --bp-yellow: #f2e520;      /* neon caution-yellow spray */
-  --bp-purple: #a25cff;      /* graffiti purple accent */
-  --bp-gold: #d8b45a;        /* Elite Eats premium gold */
-  --bp-gold-soft: #efd9a0;
-  --bp-bone: #f4f1ea;        /* light text */
-  --bp-muted: #a7a2b0;       /* secondary text */
-
-  background-color: var(--bp-black);
-  color: var(--bp-bone);
-}
-
-/* Headings inside the sub-brand switch to the graffiti face + light color */
-.bp-scope h1, .bp-scope h2, .bp-scope h3, .bp-scope h4 {
-  font-family: var(--font-bangers), var(--font-fredoka), sans-serif;
-  color: var(--bp-bone);
-  letter-spacing: 0.02em;
-  line-height: 0.95;
-  font-weight: 400;
-}
-.bp-scope p { color: var(--bp-muted); }
-
-/* ---- Type helpers ---- */
-.bp-graffiti { font-family: var(--font-bangers), var(--font-fredoka), sans-serif; letter-spacing: 0.02em; line-height: 0.95; }
-.bp-tag { font-family: var(--font-marker), var(--font-pacifico), cursive; }
-
-/* Neon glow text — one class per brand color */
-.bp-neon-lime { color: var(--bp-lime); text-shadow: 0 0 5px rgba(180,245,42,0.6), 0 0 18px rgba(180,245,42,0.35); }
-.bp-neon-pink { color: var(--bp-pink); text-shadow: 0 0 5px rgba(255,47,146,0.7), 0 0 20px rgba(255,47,146,0.42); }
-
-/* THROW-UP — bubble-tag lettering: a chunky dark outline behind a bright fill
-   with a hard offset block-shadow in a second color. This is what pushes the
-   page from "neon sign" into "spray-painted on a wall". Colors are driven by
-   --bp-fill / --bp-shadow so each heading can be tagged differently. */
-.bp-throw {
-  font-family: var(--font-bangers), sans-serif;
-  letter-spacing: 0.015em;
-  line-height: 0.92;
-  color: var(--bp-fill, var(--bp-cyan));
-  -webkit-text-stroke: 3px #08080a;
-  paint-order: stroke fill;
-  text-shadow:
-    3px 3px 0 var(--bp-shadow, var(--bp-pink)),
-    4px 4px 0 rgba(0, 0, 0, 0.55),
-    7px 8px 14px rgba(0, 0, 0, 0.5);
-  transform: rotate(-2deg);
-}
-/* Bigger stroke + deeper shadow for the huge hero throw-up */
-.bp-throw-hero {
-  -webkit-text-stroke-width: 5px;
-  text-shadow:
-    5px 5px 0 var(--bp-shadow, var(--bp-pink)),
-    7px 7px 0 rgba(0, 0, 0, 0.6),
-    11px 13px 20px rgba(0, 0, 0, 0.55);
-}
-/* Tilt a tag the opposite way so a stack looks hand-sprayed, not uniformly leaning */
-.bp-tilt-r { transform: rotate(2deg); }
-
-/* ---- Textures ---- */
-/* Spray-can dot mist — neon speckle on black, like the coaster splatter */
-.bp-spray {
-  background-image:
-    radial-gradient(rgba(255,47,146,0.12) 1.5px, transparent 1.7px),
-    radial-gradient(rgba(47,227,240,0.09) 1.5px, transparent 1.7px);
-  background-size: 28px 28px, 44px 44px;
-  background-position: 0 0, 14px 14px;
-}
-/* Brick wall — the shop's exposed red brick, dimmed way down for a dark room */
-.bp-brick {
-  background-color: #1a1013;
-  background-image:
-    linear-gradient(335deg, rgba(0,0,0,0.55), rgba(0,0,0,0.55)),
-    linear-gradient(90deg, rgba(0,0,0,0.4) 2px, transparent 2px),
-    linear-gradient(rgba(0,0,0,0.4) 2px, transparent 2px),
-    linear-gradient(90deg, rgba(255,120,90,0.05) 1px, transparent 1px);
-  background-size: auto, 62px 26px, 62px 26px, 31px 26px;
-  background-position: 0 0, 0 0, 0 0, 31px 13px;
-}
-/* Soft neon spotlight blobs (used as absolutely-positioned decor) */
-.bp-glow { filter: blur(60px); border-radius: 9999px; pointer-events: none; opacity: 0.5; }
-
-/* Grimy concrete wash — mottled dark patches for a weathered wall */
-.bp-concrete {
-  background-color: #101013;
-  background-image:
-    radial-gradient(120px 90px at 15% 20%, rgba(255,255,255,0.035), transparent 70%),
-    radial-gradient(160px 120px at 80% 30%, rgba(0,0,0,0.45), transparent 70%),
-    radial-gradient(140px 110px at 60% 80%, rgba(255,255,255,0.03), transparent 70%),
-    radial-gradient(200px 160px at 30% 90%, rgba(0,0,0,0.5), transparent 70%);
-}
-
-/* Hand-sprayed marker swipe sitting behind a small tag/eyebrow */
-.bp-swipe {
-  position: relative;
-  display: inline-block;
-  padding: 0.15rem 0.7rem;
-  isolation: isolate;
-}
-.bp-swipe::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: var(--bp-swipe-color, var(--bp-pink));
-  opacity: 0.9;
-  /* ragged spray edges, not a tidy rectangle */
-  clip-path: polygon(2% 12%, 20% 4%, 46% 10%, 72% 2%, 96% 8%, 99% 40%, 97% 74%, 99% 94%, 74% 90%, 48% 97%, 22% 91%, 3% 96%, 1% 62%, 3% 34%);
-  transform: rotate(-1.5deg);
-}
-
-/* ---- Buttons ---- */
-.bp-btn {
-  display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
-  font-family: var(--font-bangers), sans-serif; letter-spacing: 0.05em; font-size: 1.05rem;
-  color: var(--bp-black); background-color: var(--bp-pink);
-  border: 2px solid var(--bp-pink); border-radius: 9999px;
-  padding: 0.72rem 1.7rem;
-  box-shadow: 0 0 18px rgba(255,47,146,0.5);
-  transition: transform 0.15s ease, box-shadow 0.2s ease, background-color 0.2s ease;
-}
-.bp-btn:hover { transform: translateY(-2px); box-shadow: 0 0 30px rgba(255,47,146,0.85); }
-.bp-btn:active { transform: translateY(0); }
-
-.bp-btn-ghost {
-  color: var(--bp-cyan); background-color: transparent; border-color: var(--bp-cyan);
-  box-shadow: 0 0 14px rgba(47,227,240,0.3);
-}
-.bp-btn-ghost:hover { background-color: rgba(47,227,240,0.12); box-shadow: 0 0 26px rgba(47,227,240,0.6); transform: translateY(-2px); }
-
-/* Gold Elite Eats button */
-.bp-btn-gold {
-  color: #1c150a; background-color: var(--bp-gold); border-color: var(--bp-gold);
-  box-shadow: 0 0 18px rgba(216,180,90,0.4);
-}
-.bp-btn-gold:hover { background-color: var(--bp-gold-soft); box-shadow: 0 0 28px rgba(216,180,90,0.7); transform: translateY(-2px); }
-
-/* ---- Chips / badges ---- */
-.bp-chip {
-  display: inline-flex; align-items: center; gap: 0.4rem;
-  font-family: var(--font-bangers), sans-serif; letter-spacing: 0.06em; font-size: 0.82rem;
-  padding: 0.28rem 0.8rem; border-radius: 9999px;
-  border: 1.5px solid currentColor;
-}
-.bp-chip-dot { width: 0.45rem; height: 0.45rem; border-radius: 9999px; background: currentColor; box-shadow: 0 0 8px currentColor; }
-
-/* ---- Flavor stickers ---- */
-/* Spray-painted product stickers slapped on the wall — dark text on a neon fill
-   with a chunky outline + hard block-shadow. Background color is set inline per
-   flavor. Rotation comes inline too; hover straightens + pops the sticker. */
-.bp-sticker {
-  display: inline-block;
-  font-family: var(--font-bangers), sans-serif;
-  letter-spacing: 0.03em;
-  font-size: clamp(1.05rem, 0.9rem + 1.3vw, 1.85rem);
-  line-height: 1;
-  color: #08080a;
-  padding: 0.5rem 1.05rem 0.4rem;
-  border: 2.5px solid #08080a;
-  border-radius: 12px;
-  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.6);
-  transition: transform 0.16s ease, box-shadow 0.16s ease;
-}
-.bp-sticker:hover {
-  transform: translateY(-3px) rotate(0deg) scale(1.05) !important;
-  box-shadow: 5px 6px 0 rgba(0, 0, 0, 0.6);
-}
-
-/* ---- Cards ---- */
-.bp-card {
-  position: relative; overflow: hidden;
-  background-color: var(--bp-panel);
-  border: 2px solid rgba(255,255,255,0.08);
-  border-radius: 1rem;
-  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
-}
-.bp-card:hover { transform: translateY(-5px); }
-
-/* Subtle flicker for the hero neon sign */
-@keyframes bp-flicker {
-  0%, 100% { opacity: 1; }
-  92% { opacity: 1; }
-  93% { opacity: 0.65; }
-  94% { opacity: 1; }
-  96% { opacity: 0.85; }
-  97% { opacity: 1; }
-}
-.bp-flicker { animation: bp-flicker 6s linear infinite; }
-
-@media (prefers-reduced-motion: reduce) {
-  .bp-flicker { animation: none; }
-}
-
-/* Sale prices (Kindling's product discounts): the regular price, struck through. */
-.price-was { color: var(--stone); text-decoration: line-through; font-weight: 500; }
-.sale-chip {
-  display: inline-flex; align-items: center; gap: 0.35rem;
-  font-family: var(--font-fredoka), sans-serif; font-weight: 600; font-size: 0.72rem;
-  letter-spacing: 0.02em; color: var(--magenta-ink); background: var(--pink-soft);
-  border: 1.5px solid var(--magenta-ink); border-radius: 9999px; padding: 0.1rem 0.55rem;
-}
-
-/* Square's card field keeps an empty line under it for errors: shown only when it has one. */
-#card-container .sq-card-message:not(.sq-card-message-error) { display: none; }
-
-/* reCAPTCHA's floating badge covers buttons and prices; the protected form (checkout)
-   shows Google's notice instead (components/RecaptchaNote.tsx), which Google allows. */
-.grecaptcha-badge { visibility: hidden; }

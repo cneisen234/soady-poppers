@@ -1,37 +1,9 @@
-// POST /api/order/quote -> { subtotalCents, taxCents, feeCents, totalCents }
-// Live tax/fee/total preview for the checkout summary. Square computes them.
+// The discounts an email or a coupon code gives. The money itself is worked out by computeOrder, here and at checkout.
 
-import { quoteOrder, type CheckoutLine } from "@/lib/checkout";
-import type { FulfillmentMethod } from "@/lib/fulfillment";
-
-export const dynamic = "force-dynamic";
+import { typed } from "@/lib/details";
+import { discountsFor } from "@/lib/discounts";
 
 export async function POST(request: Request) {
-  try {
-    const body = (await request.json()) as {
-      lines?: CheckoutLine[];
-      method?: FulfillmentMethod;
-      email?: string;
-      couponCode?: string;
-    };
-    const lines = body.lines ?? [];
-    if (lines.length === 0) {
-      return Response.json(
-        { ok: false, message: "Cart is empty." },
-        { status: 400 },
-      );
-    }
-    const totals = await quoteOrder(
-      lines,
-      body.method ?? "pickup",
-      body.email,
-      body.couponCode,
-    );
-    return Response.json({ ok: true, ...totals });
-  } catch (err) {
-    return Response.json(
-      { ok: false, message: err instanceof Error ? err.message : String(err) },
-      { status: 500 },
-    );
-  }
+  const body = await request.json().catch(() => null);
+  return Response.json(await discountsFor({ email: typed(body?.email), couponCode: typed(body?.couponCode) }));
 }
