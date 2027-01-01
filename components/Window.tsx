@@ -1,8 +1,8 @@
 "use client";
 
-import { type ReactNode, useId, useRef } from "react";
+import { type ReactNode, useEffect, useId, useRef } from "react";
+import { Board } from "./Board";
 import { Button, RoundButton } from "./Button";
-import { cardLook } from "./Card";
 import Title from "./Title";
 import { useDialog } from "./use-dialog";
 
@@ -11,7 +11,7 @@ function Over({ title, onClose, sheet = false, children }: { title: string; onCl
   const ref = useRef<HTMLDivElement>(null);
   useDialog(true, onClose, ref);
   return (
-    <div ref={ref} role="dialog" aria-modal="true" aria-labelledby={title} onClick={(e) => e.target === e.currentTarget && onClose()} className={`fixed inset-0 z-60 flex justify-center bg-(--behind) ${sheet ? "items-end sm:items-center" : "items-center p-6"}`}>
+    <div ref={ref} role="dialog" aria-modal="true" aria-labelledby={title} onClick={(e) => e.target === e.currentTarget && onClose()} className={`fixed inset-0 z-60 flex justify-center bg-(--behind) items-center ${sheet ? "lg:p-6" : "p-6"}`}>
       {children}
     </div>
   );
@@ -22,7 +22,7 @@ export function Notice({ title, onClose, children }: { title: string; onClose: (
   const id = useId();
   return (
     <Over title={id} onClose={onClose}>
-      <div className={`${cardLook({})} w-full max-w-110 p-6`}>
+      <Board className="w-full max-w-110 p-6">
         <div className="mb-2">
           <Title as="h2" look="window" id={id}>
             {title}
@@ -32,33 +32,39 @@ export function Notice({ title, onClose, children }: { title: string; onClose: (
         <div className="flex justify-end">
           <Button onClick={onClose}>Got it</Button>
         </div>
-      </div>
+      </Board>
     </Over>
   );
 }
 
-/** Up from the bottom on a phone, in the middle on a computer, with a head and a foot that stay. */
-export function Sheet({ title, under, foot, onClose, children }: { title: string; under: string; foot: ReactNode; onClose: () => void; children: ReactNode }) {
+/** The whole screen on a phone, in the middle on a computer, with a head and a foot that stay. `beside`: shown next to it, over it on a phone. `under`: where somebody is in it. `step`: what it asks now; the next one starts at its top, with the cursor on it. */
+export function Sheet({ title, step, under, beside, foot, onClose, children }: { title: string; step: string; under: ReactNode; beside: ReactNode; foot: ReactNode; onClose: () => void; children: ReactNode }) {
   const id = useId();
+  const asks = useRef<HTMLDivElement>(null);
+  const before = useRef(step);
+  useEffect(() => {
+    if (before.current === step) return;
+    before.current = step;
+    asks.current?.focus();
+  }, [step]);
   return (
     <Over title={id} onClose={onClose} sheet>
-      <div className="flex max-h-[92vh] w-full flex-col overflow-hidden rounded-t-3xl border-2 border-charcoal bg-cream sm:max-w-lg sm:rounded-3xl">
-        <div className="flex items-center justify-between border-b-2 border-charcoal bg-paper px-5 py-3.5">
-          <div>
-            <Title as="h2" look="part" id={id}>
+      <Board className="grid size-full grid-rows-[13.5rem_minmax(0,1fr)] overflow-hidden lg:h-[min(46rem,94dvh)] lg:max-w-270 lg:grid-cols-[38%_1fr] lg:grid-rows-1">
+        {beside}
+        <div className="flex min-h-0 min-w-0 flex-col">
+          <div className="flex items-center justify-between gap-3 px-5 pt-3 pb-1 md:px-7 lg:pt-5">
+            <Title as="h2" look="window" id={id}>
               {title}
             </Title>
-            <p className="text-xs text-stone" aria-live="polite">
-              {under}
-            </p>
+            <RoundButton look="close" label="Close" onClick={onClose}>
+              ×
+            </RoundButton>
           </div>
-          <RoundButton look="close" label="Close" onClick={onClose}>
-            ×
-          </RoundButton>
+          <div className="px-5 pb-2 md:px-7">{under}</div>
+          <div key={step} ref={asks} role="group" aria-label={step} tabIndex={-1} className="relative flex-1 overflow-y-auto px-5 pt-2 pb-6 md:px-7">{children}</div>
+          {foot && <div className="flex items-center gap-3 border-t border-border px-5 py-3 md:px-7">{foot}</div>}
         </div>
-        <div className="flex-1 overflow-y-auto px-5 py-4">{children}</div>
-        {foot && <div className="flex items-center gap-3 border-t-2 border-charcoal bg-paper px-5 py-3.5">{foot}</div>}
-      </div>
+      </Board>
     </Over>
   );
 }

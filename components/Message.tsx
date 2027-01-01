@@ -1,17 +1,18 @@
 import type { ReactNode } from "react";
-import { Card } from "./Card";
+import { Board } from "./Board";
 import Title from "./Title";
 
-/** A whole page that only has one thing to say. `above`: over its title. `framed`: in a card. */
-export default function Message({ above, title, titleRef, framed = false, children }: { above?: ReactNode; title: string; titleRef?: React.Ref<HTMLHeadingElement>; framed?: boolean; children: ReactNode }) {
-  const inside = (
-    <>
-      {above}
-      <Title as="h1" look={framed ? "callout" : "message"} ref={titleRef} tabIndex={titleRef ? -1 : undefined}>
-        {title}
-      </Title>
-      {children}
-    </>
+/** A whole page that only has one thing to say, on a board on the wall. `above`: over its title. */
+export default function Message({ above, title, titleRef, children }: { above?: ReactNode; title: string; titleRef?: React.Ref<HTMLHeadingElement>; children: ReactNode }) {
+  return (
+    <div className="wall min-h-full px-4 pt-16 pb-36 text-center">
+      <Board className="mx-auto max-w-xl px-6 py-10 md:px-12 md:py-14">
+        {above}
+        <Title as="h1" look="message" ref={titleRef} tabIndex={titleRef ? -1 : undefined}>
+          {title}
+        </Title>
+        {children}
+      </Board>
+    </div>
   );
-  return <div className="container mx-auto px-4 py-20 text-center">{framed ? <Card className="mx-auto max-w-lg p-8 md:p-10">{inside}</Card> : <div className="mx-auto max-w-lg">{inside}</div>}</div>;
 }

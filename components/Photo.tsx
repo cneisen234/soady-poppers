@@ -1,22 +1,26 @@
 import Image from "next/image";
-
-const LOOKS = { pink: "photo", teal: "photo photo-teal", bone: "photo photo-bone", big: "photo photo-big", smallPink: "photo photo-small", smallTeal: "photo photo-small photo-teal" };
+import type { ReactNode } from "react";
 
 type Props = {
-  look: keyof typeof LOOKS;
   src: string;
   alt: string;
-  /** The file's own, so nothing moves when it loads. */
-  width: number;
-  height: number;
   sizes: string;
   /** On screen as the page opens. */
   eager?: boolean;
-  /** Its place, its tilt, or the shape it's cropped to. */
-  className?: string;
+  /** The shape it's cropped to, and which part of it shows. */
+  shape: string;
+  /** Drawn over the photo, inside the frame. */
+  children?: ReactNode;
 };
 
-/** A photo in the shop's frame. */
-export default function Photo({ look, alt, eager = false, className = "", ...rest }: Props) {
-  return <Image {...rest} alt={alt} loading={eager ? "eager" : "lazy"} className={`w-full object-cover ${LOOKS[look]} ${className}`} />;
+/** A photo in the shop's white window frame. */
+export default function Photo({ src, alt, sizes, eager = false, shape, children }: Props) {
+  return (
+    <div className="frame">
+      <div className={`relative overflow-hidden ${shape}`}>
+        <Image src={src} alt={alt} fill sizes={sizes} loading={eager ? "eager" : "lazy"} className="object-cover object-(--show,50%_50%)" />
+        {children}
+      </div>
+    </div>
+  );
 }

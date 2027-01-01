@@ -3,7 +3,8 @@ import Link from "next/link";
 import { Button } from "@/components/Button";
 import { Actions, Section } from "@/components/Page";
 import Photo from "@/components/Photo";
-import Title, { Script } from "@/components/Title";
+import Sign from "@/components/Sign";
+import SoadysShades from "@/components/SoadysShades";
 
 export const metadata: Metadata = {
   title: { absolute: "Our Story — Soady Poppers Soda Pop Shop | Fairview, MI" },
@@ -13,29 +14,24 @@ export const metadata: Metadata = {
 export default function AboutPage() {
   return (
     <>
-      <Section>
-        <div className="grid items-center gap-10 lg:grid-cols-2">
-          <Photo look="teal" eager src="/real-soady.webp" alt="The real dog behind the Soady Poppers logo" width={1536} height={2048} sizes="(min-width: 416px) 384px, 92vw" className="mx-auto max-w-sm rotate-[-1.5deg]" />
-          <div>
-            <p className="eyebrow mb-3">Meet the boss</p>
-            <Title as="h1" look="section">
-              The face behind the shades
-            </Title>
-            <p className="mt-4 text-lg text-ash">That pup in the pink heart sunglasses on every cup, banner and sign? She’s the real deal — the good girl the whole shop is named for.</p>
-          </div>
-        </div>
+      <Section ground="blue" first>
+        <SoadysShades>
+          <Sign as="h1" look="board" color="green" label="Meet the boss">
+            The face behind the shades
+          </Sign>
+          <p className="mt-6 text-lg text-ash">That pup in the pink heart sunglasses on every cup, banner and sign? She’s the real deal — the good girl the whole shop is named for.</p>
+        </SoadysShades>
       </Section>
 
-      <Section ground="paper" room="even">
-        <div className="grid items-center gap-10 lg:grid-cols-2">
-          <div>
-            <p className="eyebrow mb-3">Family-owned</p>
-            <Title as="h2" look="section">
+      <Section ground="green">
+        <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-14">
+          <div className="board p-7 md:p-10">
+            <Sign as="h2" look="board" color="berry" label="Family-owned">
               Proud to be part of Fairview
-            </Title>
-            <p className="mt-4 mb-7 text-lg text-ash">
+            </Sign>
+            <p className="mt-6 mb-7 text-lg text-ash">
               Soady Poppers is our family’s little corner of town — and home of{" "}
-              <Link href="/big-poppas" className="bp-graffiti text-[1.18em] text-magenta-deep transition-opacity hover:opacity-80">
+              <Link href="/big-poppas" className="font-graffiti text-[1.18em] tracking-wide text-magenta-ink underline decoration-1 underline-offset-4">
                 Big Poppa’s Kettle Corn
               </Link>
               , popped fresh right here.
@@ -47,15 +43,13 @@ export default function AboutPage() {
               </Button>
             </Actions>
           </div>
-          <Photo look="pink" src="/ribbon-cutting.webp" alt="Soady Poppers grand-opening ribbon cutting" width={1749} height={1080} sizes="(min-width: 544px) 512px, 92vw" className="mx-auto max-w-lg" />
+          <Photo src="/ribbon-cutting.webp" alt="Soady Poppers grand-opening ribbon cutting" sizes="(min-width: 1024px) 50vw, 92vw" shape="aspect-[1749/1080]" />
         </div>
       </Section>
 
       <Section ground="teal">
         <div className="text-center">
-          <Title as="h2" look="hello">
-            Come say <Script color="lemon">hi</Script>
-          </Title>
+          <h2 className="font-script text-5xl leading-tight font-normal tracking-normal text-pink-light">Come say hi</h2>
           <p className="mt-4 mb-8 text-lg">Meet the family and find your new favorite drink.</p>
           <Actions middle>
             <Button href="/menu">See the Menu</Button>

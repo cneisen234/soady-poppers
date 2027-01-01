@@ -5,6 +5,7 @@ import { cache } from "react";
 import { asc, eq } from "drizzle-orm";
 import { db, type Reader } from "@/lib/db";
 import { categories, customBases, customMilks, customSyrups, customToppings, productImages, products, settings, variations } from "@/lib/db/schema";
+import { baseOfCategory } from "@/lib/menu";
 import type { Product, Settings, Shop } from "@/lib/pricing";
 import { bestSale, salesNow } from "@/lib/product-discounts";
 
@@ -90,7 +91,10 @@ export async function getShop(from: Reader = db): Promise<Shop> {
       });
     const left = p.trackInventory ? p.stock : null;
     // A drink's own bases go before its category's.
-    const baseIds = (p.baseIds?.length ? p.baseIds : (cats.find((c) => c.id === p.categoryId)?.baseIds ?? [])).filter((id) => bases.some((b) => b.id === id));
+    const category = cats.find((c) => c.id === p.categoryId);
+    const baseIds = (p.baseIds?.length ? p.baseIds : (category?.baseIds ?? [])).filter((id) => bases.some((b) => b.id === id));
+    const named = (from: { id: string; name: string }[], ids: string[] = []) => ids.flatMap((id) => from.find((o) => o.id === id)?.name ?? []);
+    const base = named(bases, baseIds)[0] ?? baseOfCategory(category?.name);
     return {
       id: p.id,
       name: p.name,
@@ -103,6 +107,7 @@ export async function getShop(from: Reader = db): Promise<Shop> {
       variations: own,
       style: !p.recipe && !p.styleChoice ? null : p.sugarFreeOnly ? "sugar-free" : p.regularOnly ? "regular" : "either",
       custom: p.recipe && baseIds.length && !p.isCustom ? { recipe: p.recipe, baseIds } : null,
+      mix: base ? { base, syrups: named(syrups, p.recipe?.syrupIds), toppings: named(toppings, p.recipe?.toppingIds) } : null,
     };
   };
 

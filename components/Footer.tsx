@@ -6,6 +6,7 @@ import { shop } from "@/lib/soady-poppers";
 import { Brand } from "./Brand";
 import { TextLink } from "./Button";
 import Icon from "./Icon";
+import { Edge } from "./Page";
 import Title from "./Title";
 
 const Column = ({ title, children }: { title: string; children: ReactNode }) => (
@@ -22,14 +23,15 @@ const Column = ({ title, children }: { title: string; children: ReactNode }) => 
 /** `columns`: the header's links. */
 export default function Footer({ hours, columns }: { hours: WeekHours | null; columns: SiteFooterColumn[] }) {
   return (
-    <footer className="on-teal glow-pink glow-lemon relative mt-auto overflow-hidden text-bone">
+    <footer className="on-teal relative mt-auto text-bone">
+      <Edge />
       <div className="relative z-10 container mx-auto px-4 py-16 text-sm">
         <div className="mb-12 grid gap-10 md:grid-cols-12">
           <div className="md:col-span-5">
             <Brand />
             <p className="mt-4 max-w-sm leading-relaxed">{shop.blurb}</p>
-            <Link href="/big-poppas" className="mt-5 inline-block transition-transform hover:-translate-y-0.5">
-              <span className="block font-display text-[0.66rem] font-bold tracking-[0.22em] uppercase">Home of</span>
+            <Link href="/big-poppas" className="mt-5 inline-block">
+              <span className="block font-display font-semibold">Home of</span>
               <span className="bp-name block font-graffiti text-3xl leading-none">
                 <span className="text-lime">Big Poppa’s</span> <span className="text-magenta">Kettle Corn</span>
               </span>

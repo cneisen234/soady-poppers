@@ -31,22 +31,22 @@ export const yearAtShop = (now: Date) => new Intl.DateTimeFormat("en-US", { time
 
 const isWithin = (hours: DayHours, hour: number) => hours !== null && hour >= hours.open && hour < hours.close;
 
-/** `greeting`: the sign's friendly line. `until`: "Open till 8pm", "Opens tomorrow 7am"; "" when no day has hours. */
-export type OpenState = { open: boolean; greeting: string; until: string };
+/** `until`: "Open till 8pm", "Opens tomorrow 7am"; "" when no day has hours. */
+type OpenState = { open: boolean; until: string };
 
 export function openState(now: Date, hours: WeekHours): OpenState {
   const { day, hour } = nowAtShop(now);
   const today = hours[day];
-  if (today && isWithin(today, hour)) return { open: true, greeting: "Come on in!", until: `Open till ${shortHourLabel(today.close)}` };
-  if (today && hour < today.open) return { open: false, greeting: "Opening soon", until: `Opens ${shortHourLabel(today.open)}` };
+  if (today && isWithin(today, hour)) return { open: true, until: `Open till ${shortHourLabel(today.close)}` };
+  if (today && hour < today.open) return { open: false, until: `Opens ${shortHourLabel(today.open)}` };
   for (let ahead = 1; ahead <= DAYS.length; ahead++) {
     const next = (day + ahead) % DAYS.length;
     const opens = hours[next]?.open;
     if (opens === undefined) continue;
     const when = ahead === 1 ? "tomorrow" : DAYS[next].slice(0, 3);
-    return { open: false, greeting: ahead === 1 ? "See you tomorrow" : "See you soon", until: `Opens ${when} ${shortHourLabel(opens)}` };
+    return { open: false, until: `Opens ${when} ${shortHourLabel(opens)}` };
   }
-  return { open: false, greeting: "See you soon", until: "" };
+  return { open: false, until: "" };
 }
 
 /** `today`: "10 AM–2 PM", or null on a day without delivery. */

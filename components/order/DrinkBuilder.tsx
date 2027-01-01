@@ -2,39 +2,71 @@
 
 import { type ReactNode, useState } from "react";
 import { addOnCents, baseIn, type Build, type BuilderOptions, freeSyrups, isOffered, styleName } from "@/lib/drinks";
+import { baseCalled, baseShelves, syrupColor, syrupShelves } from "@/lib/mix";
 import { formatCents } from "@/lib/money";
 import type { Product } from "@/lib/pricing";
+import { Note } from "../Board";
 import { Button } from "../Button";
-import { Note } from "../Card";
 import { Pills } from "../Choices";
+import Icon from "../Icon";
+import Sticker from "../Sticker";
 import Switch from "../Switch";
 import Title from "../Title";
 import { Sheet } from "../Window";
+import Bottle from "./Bottle";
+import Can from "./Can";
 import { useCart } from "./CartProvider";
+import FillingCup from "./FillingCup";
 
 const STEP_NAMES = { size: "Size", base: "Base", flavors: "Flavors", addons: "Add-ons" };
 
-const toggled = (ids: string[], id: string) => (ids.includes(id) ? ids.filter((i) => i !== id) : [...ids, id]);
+/** How full the cup is with only its base, what each flavor adds, and where it waits for the last step. */
+const LEVELS = { base: 0.66, flavor: 0.07, almost: 0.94 };
+const NAMED_ON_STICKER = 2;
 
-function Question({ title, hint, children }: { title: string; hint?: string; children: ReactNode }) {
+const toggled = (ids: string[], id: string) => (ids.includes(id) ? ids.filter((i) => i !== id) : [...ids, id]);
+const isSame = (a: string[], b: string[]) => a.length === b.length && a.every((id) => b.includes(id));
+
+const Picked = () => (
+  <span className="picked-mark">
+    <Icon name="check" size={12} />
+  </span>
+);
+
+function Question({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <div className="mb-5">
-      <div className="mb-2 flex items-baseline justify-between gap-2">
-        <Title as="h3" look="question">
+    <div className="mb-6">
+      <div className="mb-2.5">
+        <Title as="h3" look="part">
           {title}
         </Title>
-        {hint && <p className="text-right text-xs text-stone">{hint}</p>}
       </div>
       {children}
     </div>
   );
 }
 
+/** What a drink can be made on, each as what it's poured from. */
+function Cans({ label, bases, pickedId, onPick }: { label: string; bases: BuilderOptions["bases"]; pickedId?: string; onPick: (base: BuilderOptions["bases"][number]) => void }) {
+  return (
+    <div role="group" aria-label={label} className="grid grid-cols-3 gap-2 sm:grid-cols-4">
+      {bases.map((b) => (
+        <button type="button" key={b.id} onClick={() => onPick(b)} aria-pressed={b.id === pickedId} className="pick-can">
+          <Picked />
+          <Can base={b.name} />
+          <span className="flex min-h-[2.3em] items-center text-center font-display text-sm leading-tight font-semibold">{b.name}</span>
+        </button>
+      ))}
+    </div>
+  );
+}
+
 /**
- * A drink built step by step. `from`: the menu drink it starts as, with its flavors in it already; without one it starts
- * from nothing. Its base is the menu drink's own, or asked for first when that comes in more than one.
+ * A drink built step by step, in the cup beside it. `from`: the menu drink it starts as, with its flavors in it already;
+ * without one it starts from nothing. Its base is the menu drink's own, or asked for first when that comes in more than
+ * one. `menu`: the drinks it may turn out to be.
  */
-export default function DrinkBuilder({ options, drink, from, onClose }: { options: BuilderOptions; drink: Product; from?: Product; onClose: () => void }) {
+export default function DrinkBuilder({ options, drink, from, menu, onClose }: { options: BuilderOptions; drink: Product; from?: Product; menu: Product[]; onClose: () => void }) {
   const { add } = useCart();
   const { name, variations, style } = from ?? drink;
   const sizes = variations.filter((v) => v.available);
@@ -49,6 +81,8 @@ export default function DrinkBuilder({ options, drink, from, onClose }: { option
   const [pickedSyrups, setPickedSyrups] = useState(recipe?.syrupIds ?? []);
   const [pickedToppings, setPickedToppings] = useState(recipe?.toppingIds ?? []);
   const [extras, setExtras] = useState<Pick<Build, "caffeine" | "electrolytes" | "milkId">>({ caffeine: false, electrolytes: false, milkId: null });
+  /** The color of what was poured in last. */
+  const [stream, setStream] = useState<string | null>(null);
 
   const styles = [false, true].filter((sugarFree) => (from ? baseIn(options, baseId, sugarFree) && (!style || style === "either" || (style === "sugar-free") === sugarFree) : options.bases.some((b) => isOffered(b, sugarFree))));
   const sugarFree = styles.length === 1 ? styles[0] : pickedStyle;
@@ -70,31 +104,81 @@ export default function DrinkBuilder({ options, drink, from, onClose }: { option
   const isDone = { size: Boolean(size) && sugarFree !== null, base: Boolean(base), flavors: syrupIds.length > 0, addons: true }[current];
   const asksBase = Boolean(from) && !baseId;
 
+  const named = (from: { id: string; name: string }[], ids: string[]) => ids.flatMap((id) => from.find((o) => o.id === id)?.name ?? []);
+  const syrups = named(options.syrups, syrupIds);
+  const mix = base ? { base: base.name, syrups, toppings: [...named(options.toppings, toppingIds), ...(extras.milkId ? ["Cream"] : [])] } : null;
+  const level = !base ? 0 : from || isLast ? 1 : Math.min(LEVELS.almost, LEVELS.base + syrups.length * LEVELS.flavor);
+  const isOnBase = (ids: string[]) => options.bases.some((b) => ids.includes(b.id) && (b.id === base?.id || b.sugarFreeId === base?.id));
+  const isMenuDrink = (p: Product) => Boolean(p.custom) && isOnBase(p.custom!.baseIds) && isSame(p.custom!.recipe.syrupIds, syrupIds);
+  const called = from && isMenuDrink(from) ? from.name : menu.find(isMenuDrink)?.name;
+  const more = syrups.length - NAMED_ON_STICKER;
+  const holds = [...syrups.slice(0, NAMED_ON_STICKER), ...(more > 0 ? [`${more} more`] : [])].join(" + ");
+  const cheapest = Math.min(...sizes.map((s) => s.priceCents));
+  const isSmall = sizes.length > 1 && size?.priceCents === cheapest;
+
+  function pickBase(picked: BuilderOptions["bases"][number]) {
+    setBaseId(picked.id);
+    setStream(baseCalled(picked.name).liquid);
+  }
+
   function finish() {
     if (!size || !base || sugarFree === null) return;
     add({ variationId: size.id, sugarFree: null, build: { sugarFree, baseId: base.id, syrupIds, toppingIds, ...extras }, name });
     onClose();
   }
 
+  const cup = (
+    <div className="wall wall-once relative overflow-hidden [--counter-high:2.25rem] lg:[--counter-high:4.6rem]">
+      <div className="counter" />
+      <div className={`stands absolute bottom-2 left-1/2 z-1 w-32 origin-bottom -translate-x-[85%] transition-transform duration-300 lg:bottom-5 lg:w-72 lg:-translate-x-[58%] ${isSmall ? "scale-80" : ""}`}>
+        <FillingCup key={baseId} mix={mix} level={level} stream={stream} />
+      </div>
+      {base && (
+        <div className="absolute bottom-8 left-1/2 z-2 w-29 translate-x-[6%] lg:right-4 lg:bottom-14 lg:left-auto lg:w-38 lg:translate-x-0">
+          <Sticker over={holds || base.name} under={called ?? "Made for you"} />
+        </div>
+      )}
+      <p className="sr-only" aria-live="polite">
+        {called && !from && `That’s a ${called}`}
+      </p>
+    </div>
+  );
+
+  const under = asksBase ? (
+    <p className="text-ash">This drink comes in two bases</p>
+  ) : (
+    <ol className="flex gap-1.5">
+      {steps.map((s, i) => (
+        <li key={s} className="flex-1">
+          <button type="button" className="step" aria-current={i === step ? "step" : undefined} disabled={i > step && !(i === step + 1 && isDone)} onClick={() => setStep(i)}>
+            {STEP_NAMES[s]}
+          </button>
+        </li>
+      ))}
+    </ol>
+  );
+
   const foot = !asksBase && (
     <>
       {step > 0 && (
-        <Button look="line" kind="small" onClick={() => setStep(step - 1)}>
+        <Button look="line" onClick={() => setStep(step - 1)}>
           Back
         </Button>
       )}
-      <span className="ml-auto font-display text-lg text-magenta-deep">{formatCents(totalCents)}</span>
-      <Button kind="small" disabled={!isDone} onClick={isLast ? finish : () => setStep(step + 1)}>
+      <span className="price ml-auto" aria-live="polite">
+        {formatCents(totalCents)}
+      </span>
+      <Button disabled={!isDone} onClick={isLast ? finish : () => setStep(step + 1)}>
         {isLast ? "Add to cart" : "Next"}
       </Button>
     </>
   );
 
   return (
-    <Sheet title={from ? name : "Build Your Own"} under={asksBase ? "Pick a base" : `Step ${step + 1} of ${steps.length} · ${STEP_NAMES[current]}`} foot={foot} onClose={onClose}>
+    <Sheet title={from ? name : "Build Your Own"} step={asksBase ? "Base" : STEP_NAMES[current]} under={under} beside={cup} foot={foot} onClose={onClose}>
       {asksBase && (
-        <Question title="This drink comes in two bases — pick one">
-          <Pills look="builder" label="Base" options={options.bases.filter((b) => ownBases.includes(b.id)).map((b) => ({ key: b.id, label: b.name, picked: false, onPick: () => setBaseId(b.id) }))} />
+        <Question title="Pick one">
+          <Cans label="Base" bases={options.bases.filter((b) => ownBases.includes(b.id))} onPick={pickBase} />
         </Question>
       )}
 
@@ -111,13 +195,14 @@ export default function DrinkBuilder({ options, drink, from, onClose }: { option
         </>
       )}
 
-      {current === "base" && (
-        <Question title="Pick your base">
-          <Pills look="builder" label="Base" options={offered(options.bases).map((b) => ({ key: b.id, label: b.name, picked: b.id === base?.id, onPick: () => setBaseId(b.id) }))} />
-        </Question>
-      )}
+      {current === "base" &&
+        baseShelves(offered(options.bases)).map(({ shelf, options: bases }) => (
+          <Question key={shelf} title={shelf}>
+            <Cans label={`${shelf} bases`} bases={bases} pickedId={base?.id} onPick={pickBase} />
+          </Question>
+        ))}
 
-      {current === "flavors" && (
+      {current === "flavors" && !asksBase && (
         <>
           {leftOut.length > 0 && (
             <div className="mb-4">
@@ -126,19 +211,37 @@ export default function DrinkBuilder({ options, drink, from, onClose }: { option
               </Note>
             </div>
           )}
-        <Question title="Pick your flavors" hint={`${free} free, then ${formatCents(options.syrupCents)} each · max ${options.maxSyrups}`}>
-          <p className="mb-2 text-sm text-ash" aria-live="polite">
-            {syrupIds.length} selected{paidCents > 0 ? ` · +${formatCents(paidCents)}` : ""}
+          <p className="mb-4 text-ash">{`${free} free, then ${formatCents(options.syrupCents)} each, ${options.maxSyrups} at most.`}</p>
+          <p className="sr-only" aria-live="polite">
+            {syrupIds.length} selected{paidCents > 0 ? `, ${formatCents(paidCents)} more` : ""}
           </p>
-          <Pills
-            look="builder"
-            label="Flavors"
-            options={offered(options.syrups).map((s) => {
-              const picked = syrupIds.includes(s.id);
-              return { key: s.id, label: s.name, picked, disabled: !picked && syrupIds.length >= options.maxSyrups, onPick: () => setPickedSyrups(toggled(syrupIds, s.id)) };
-            })}
-          />
-        </Question>
+          {syrupShelves(offered(options.syrups)).map(({ shelf, options: shelfSyrups }) => (
+            <Question key={shelf} title={shelf}>
+              <div role="group" aria-label={`${shelf} flavors`} className="-mx-2 grid grid-cols-6 gap-y-10 pt-6 md:grid-cols-10">
+                {shelfSyrups.map((s) => {
+                  const picked = syrupIds.includes(s.id);
+                  return (
+                    <div key={s.id} className="rack-slot">
+                      <button
+                        type="button"
+                        className="bottle"
+                        aria-pressed={picked}
+                        disabled={!picked && syrupIds.length >= options.maxSyrups}
+                        onClick={() => {
+                          setPickedSyrups(toggled(syrupIds, s.id));
+                          setStream(picked ? null : syrupColor(s.name));
+                        }}
+                      >
+                        <Picked />
+                        <Bottle syrup={s.name} />
+                        <span className="bottle-name">{s.name}</span>
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
+            </Question>
+          ))}
         </>
       )}
 

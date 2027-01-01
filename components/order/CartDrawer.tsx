@@ -40,9 +40,9 @@ export default function CartDrawer() {
         role="dialog"
         aria-modal={isOpen || undefined}
         aria-label="Your cart"
-        className={`fixed top-0 right-0 z-70 flex h-full w-full max-w-md flex-col border-l-2 border-charcoal bg-cream transition-transform duration-300 ${isOpen ? "" : "translate-x-full"}`}
+        className={`fixed top-0 right-0 z-70 flex h-full w-full max-w-md flex-col bg-board transition-transform duration-300 ${isOpen ? "" : "translate-x-full"}`}
       >
-        <div className="flex items-center justify-between border-b-2 border-charcoal px-5 py-4">
+        <div className="flex items-center justify-between border-b border-border px-5 py-4">
           <Title as="h2" look="window" ref={headingRef} tabIndex={-1}>
             Your Cart
           </Title>
@@ -98,9 +98,9 @@ export default function CartDrawer() {
         </div>
 
         {enriched.length > 0 && (
-          <div className="space-y-3 border-t-2 border-charcoal px-5 py-4">
+          <div className="space-y-3 border-t border-border px-5 py-4">
             <p className="flex items-center justify-between font-display text-lg">
-              Subtotal <span className="text-magenta-deep">{formatCents(subtotalCents)}</span>
+              Subtotal <span className="price">{formatCents(subtotalCents)}</span>
             </p>
             <p className="text-xs text-stone">Taxes &amp; any delivery fees are calculated at checkout.</p>
             <Button wide href="/order/checkout" onClick={closeCart}>

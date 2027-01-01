@@ -1,64 +1,52 @@
 @import "tailwindcss";
 
-/* Soady Poppers' colors come from its logo, cups and menu boards: the mascot dog in pink heart sunglasses, lemon slices
-   and daisies on a watercolor sky. Bubblegum pink leads, teal and lemon support it, cream is the ground.
-   lib/colors.ts repeats some for the emails: change one, change both. */
+/* Soady Poppers' look is the shop itself: the green wall with its painted stripes, the signs on the hours flyer, the
+   neon in the window and the logo's pink. Each part of the menu has a wall in the color of its own menu board: blue for
+   dirty soda, yellow for lemonade, pink for energy. Text never stands on the stripes, always on a sign or a board.
+   lib/colors.ts repeats some for the emails: change one, change both. The stripes' own colors are in public/paint. */
 :root {
-  --pink: #F0799F;           /* the ribbon and the hearts */
-  --pink-deep: #D85B84;
+  --pink: #F0799F;           /* the logo's ribbon, and the first stripe */
   --pink-soft: #FBDDE7;
-  --pink-light: #F6ABC3;     /* big script on teal */
-  --rose-ink: #A64666;       /* pink as text: 4.5:1 even on the pink wash */
-  --rose-dark: #8B3B56;      /* "Closed", readable on its wash even with the header see-through */
+  --pink-light: #F9B9CE;     /* big script on teal */
+  --name: #C33F6D;           /* the shop's name: 4.6:1 on paper */
   --magenta: #E8308A;        /* the hot accent */
   --magenta-deep: #C81E73;   /* buttons: 5:1 under cream words */
   --magenta-ink: #B81F6C;    /* magenta as text on pink: 4.8:1 */
-  --teal: #3E9AA6;           /* the "Soda Pop Shop" banner */
-  --teal-deep: #256E7A;      /* the dark bands */
-  --teal-dark: #1C5560;
+  --teal-deep: #256E7A;      /* the logo's "Soda Pop Shop" banner: the dark bands */
   --teal-soft: #CDE9EC;
   --lemon: #F4CE3C;          /* the fruit slices */
-  --lemon-deep: #DFA91F;
   --lemon-soft: #FBEEB4;
   --lemon-light: #F8E28A;    /* small text on teal: 4.5:1 */
-  --lemon-ink: #816212;      /* lemon as text: 4.5:1 even on the pink wash */
-  --leaf: #4E9E7E;           /* the leaves */
   --leaf-light: #6FBF73;     /* the sugar-free leaf */
   --leaf-line: #2F7D43;
-  --pine: #2F6E5A;
-  --pine-dark: #285E4C;      /* "Open", like --rose-dark */
+  --pine: #2E675B;           /* the flyer's green, as text */
   --lime: #AEDB45;           /* Big Poppa's name on teal */
   --cream: #F6F0DE;          /* the menu boards */
   --paper: #FCF8EC;
+  --board: #F6F3E8;          /* the hours flyer */
   --charcoal: #2B2630;
   --ash: #5B5560;
   --stone: #6E6878;          /* 4.7:1 on cream */
   --bone: #FBF6EA;           /* text on the dark bands */
-  --border: #EAE0C9;
+  --border: #DDD4BF;
+  --edge: #857A64;           /* around what's pressed or typed in: 3.8:1 on a board */
 
-  /* See-through ones: hard shadows, washes behind a word, and what the page shows through. */
-  --pink-shade: rgba(240, 121, 159, 0.55);
-  --pink-shade-up: rgba(240, 121, 159, 0.6);
-  --teal-shade: rgba(62, 154, 166, 0.5);
-  --teal-shade-up: rgba(62, 154, 166, 0.55);
-  --lemon-shade: rgba(223, 169, 31, 0.5);
-  --lemon-shade-up: rgba(223, 169, 31, 0.55);
-  --magenta-shade: rgba(232, 48, 138, 0.45);
-  --leaf-shade: rgba(78, 158, 126, 0.55);
-  --leaf-wash: rgba(78, 158, 126, 0.15);
-  --leaf-edge: rgba(78, 158, 126, 0.4);
-  --pink-wash: rgba(240, 121, 159, 0.16);
-  --pink-edge: rgba(216, 91, 132, 0.4);
-  --stone-wash: rgba(138, 131, 144, 0.12);
-  --stone-edge: rgba(138, 131, 144, 0.25);
+  /* The walls. */
+  --wall-green: #79A583;
+  --wall-yellow: #F7DC86;
+  --wall-pink: #F1B9BC;
+  --wall-blue: #B7CAEA;
+  --wall-latte: #DFC19C;
+  --counter-edge: #F7DCB4;
+
+  /* See-through ones: washes behind a word, shadows, and what the page shows through. */
   --bone-edge: rgba(251, 246, 234, 0.16);
   --lemon-edge: rgba(244, 206, 60, 0.45);
-  --cream-glass: rgba(246, 240, 222, 0.9);
+  --cream-glass: rgba(252, 248, 236, 0.94);
   --teal-glass: rgba(37, 110, 122, 0.96);
-  --behind: rgba(43, 38, 48, 0.55);
-
-  --candy: linear-gradient(135deg, var(--pink-soft), var(--lemon-soft));
-  --candy-wide: linear-gradient(120deg, var(--pink-soft), var(--lemon-soft));
+  --behind: rgba(30, 24, 32, 0.66);
+  --cast: rgba(40, 30, 35, 0.5);
+  --cast-warm: rgba(70, 38, 12, 0.34);
 
   /* Kindling site conventions: theme (docs/site-conventions.md, in Pilot Light) */
   --background: var(--cream);
@@ -71,16 +59,13 @@
   --brand-soft-foreground: var(--magenta-ink);
   --font-body: var(--font-nunito);
   --font-heading: var(--font-fredoka);
-  --outline: var(--charcoal);
+  --outline: var(--edge);
   --outline-width: 2px;
-  --radius: 16px;
+  --radius: 4px;
   --radius-field: 12px;
-  --radius-button: 10px;
-  --radius-card: 1.25rem;
-  --radius-photo: 1.5rem;
-  --shadow: 3px 3px 0 var(--charcoal);
-  --shadow-button: 2px 2px 0 var(--charcoal);
-  --shadow-pop: 4px 4px 0 var(--charcoal);
+  --radius-button: 9999px;
+  --shadow: 0 16px 30px -14px var(--cast);
+  --shadow-button: none;
 }
 
 @theme inline {
@@ -89,21 +74,18 @@
   --color-pink: var(--pink);
   --color-pink-soft: var(--pink-soft);
   --color-pink-light: var(--pink-light);
-  --color-rose-ink: var(--rose-ink);
   --color-magenta: var(--magenta);
   --color-magenta-deep: var(--magenta-deep);
   --color-magenta-ink: var(--magenta-ink);
   --color-teal-deep: var(--teal-deep);
-  --color-teal-soft: var(--teal-soft);
   --color-lemon: var(--lemon);
-  --color-lemon-deep: var(--lemon-deep);
   --color-lemon-soft: var(--lemon-soft);
-  --color-lemon-ink: var(--lemon-ink);
   --color-lemon-light: var(--lemon-light);
   --color-pine: var(--pine);
   --color-lime: var(--lime);
   --color-cream: var(--cream);
   --color-paper: var(--paper);
+  --color-board: var(--board);
   --color-charcoal: var(--charcoal);
   --color-ash: var(--ash);
   --color-stone: var(--stone);
@@ -113,7 +95,6 @@
   --font-display: var(--font-fredoka);
   --font-body: var(--font-nunito);
   --font-graffiti: var(--font-bangers);
-  --font-tag: var(--font-marker);
 }
 
 @layer base {
@@ -127,7 +108,8 @@
   h1, h2, h3 {
     font-family: var(--font-fredoka), ui-rounded, system-ui, sans-serif;
     font-weight: 600;
-    letter-spacing: -0.01em;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
   }
 
   /* Tailwind's reset takes the pointer off buttons. */
@@ -136,10 +118,10 @@
     cursor: pointer;
   }
 
-  /* The cursor's ring, 3:1 on every ground: magenta on cream and paper, lemon on the teal bands, cyan at Big Poppa's. */
+  /* The cursor's ring, 3:1 on every ground: magenta on cream and boards, charcoal on the walls, lemon on teal, cyan at Big Poppa's. */
   :is(a, button, input, select, textarea, [tabindex="0"]):focus-visible {
-    outline: 3px solid var(--ring, var(--magenta));
-    outline-offset: 2px;
+    outline: 3px solid var(--ring, var(--magenta-deep));
+    outline-offset: 3px;
     /* It's there at once: fading in, it would start as cream on cream. */
     transition-property: background-color, border-color, box-shadow, color, transform, opacity;
   }
@@ -166,87 +148,213 @@
   }
   .skip-link:focus { transform: translateY(0); }
 
-  .on-teal {
-    --ring: var(--lemon);
-    background-color: var(--teal-deep);
+  /* ---- Grounds ---- */
+
+  /* The painted wall. */
+  .wall {
+    --ring: var(--charcoal);
+    --ground: var(--wall, var(--wall-green));
+    background: var(--ground) var(--stripes, url("/paint/green.svg")) 50% 26px / 960px 440px var(--stripes-go, repeat);
   }
+  .wall-yellow { --wall: var(--wall-yellow); --stripes: url("/paint/yellow.svg"); }
+  .wall-pink { --wall: var(--wall-pink); --stripes: url("/paint/pink.svg"); }
+  .wall-blue { --wall: var(--wall-blue); --stripes: url("/paint/blue.svg"); }
+  .wall-latte { --wall: var(--wall-latte); --stripes: url("/paint/latte.svg"); }
+  .wall-once { --stripes-go: repeat-x; }
+
+  .on-cream { --ground: var(--cream); background-color: var(--ground); }
+  .on-teal { --ring: var(--lemon); --ground: var(--teal-deep); background-color: var(--ground); }
+
+  /* Where two grounds meet: three stripes, and the lower ground under them. It reaches up over the one before. */
+  .edge {
+    position: absolute;
+    inset: -4rem 0 auto;
+    z-index: 1;
+    height: 96px;
+    pointer-events: none;
+    background: url("/paint/edge.svg") 50% 0 / 960px 96px repeat-x;
+  }
+  .edge::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--ground);
+    mask: url("/paint/edge-below.svg") 50% 0 / 960px 96px repeat-x;
+  }
+
+  .room { padding: 5.5rem 1rem 8.5rem; }
+  .room-first { padding-top: 4rem; }
+  @media (max-width: 768px) {
+    .room { padding: 3.5rem 1rem 6.5rem; }
+    .room-first { padding-top: 2.5rem; }
+  }
+
+  /* The shop's butcher-block counter, and its pine shelves. */
+  .counter {
+    position: absolute;
+    inset: auto 0 0;
+    height: var(--counter-high, 86px);
+    background: linear-gradient(rgba(255, 240, 215, 0.5), transparent 10%, transparent 70%, rgba(90, 50, 15, 0.4)), url("/paint/counter.webp") center / 1800px 130px;
+    box-shadow: 0 -1px 0 var(--counter-edge);
+  }
+  .pine {
+    position: absolute;
+    height: 24px;
+    border-radius: 2px;
+    background: linear-gradient(rgba(255, 255, 255, 0.45), transparent 22%, transparent 72%, rgba(110, 62, 20, 0.35)), url("/paint/pine.webp") center / 1800px 60px;
+    box-shadow: 0 16px 18px -8px var(--cast-warm);
+  }
+
+  /* One plank under a whole row, drawn by the first thing in it. `--in-row`: how many stand on it, `--apart`: how far. */
+  .shelf .pine { display: none; left: -10px; z-index: 1; width: calc(var(--in-row) * 100% + (var(--in-row) - 1) * var(--apart) + 20px); }
+  .shelf-cups { --in-row: 2; --apart: 0.75rem; }
+  .shelf-tapes { --in-row: 2; --apart: 18px; }
+  .shelf > :nth-child(2n + 1) .pine { display: block; }
+  @media (width >= 40rem) {
+    .shelf-cups { --in-row: 3; }
+    .shelf-tapes { --in-row: 5; }
+    .shelf > :nth-child(n) .pine { display: none; }
+    .shelf-cups > :nth-child(3n + 1) .pine,
+    .shelf-tapes > :nth-child(5n + 1) .pine { display: block; }
+  }
+  @media (width >= 64rem) {
+    .shelf-cups { --in-row: 6; }
+    .shelf-cups > :nth-child(6n + 4) .pine { display: none; }
+  }
+
+  /* What stays on top while the page scrolls under it. */
+  .glass { --ring: var(--magenta-deep); background-color: var(--cream-glass); backdrop-filter: blur(12px); }
+  .glass-teal { border-top: 1px solid var(--lemon-edge); background-color: var(--teal-glass); backdrop-filter: blur(8px); }
+
+  /* ---- What hangs on the wall ---- */
+
+  /* A sheet of paper, like the hours flyer. */
+  .board {
+    --ring: var(--magenta-deep);
+    border-radius: var(--radius);
+    background-color: var(--board);
+    box-shadow: 0 22px 40px -16px var(--cast);
+  }
+  /* The flyer's dotted lines, between rows. */
+  .dotted > * { background: radial-gradient(circle, var(--pink-light) 2.4px, transparent 2.8px) 0 100% / 13px 7px repeat-x; }
+  .dotted > :last-child { background: none; }
+
+  /* The flyer's sign: a label lapped over a slanted board. */
+  .sign { --paint: #34705F; --paint-ink: #E2F5E9; width: fit-content; max-width: 100%; }
+  .sign-berry { --label: #FFF0C4; --label-ink: #6F4E00; --paint: var(--magenta-ink); --paint-ink: #FFE9F1; }
+  .sign-orange { --label: #FFE3E6; --label-ink: #9A1F57; --paint: #B5490F; --paint-ink: #FFF0DC; }
+  .sign-blue { --label: #FFF0C4; --label-ink: #6F4E00; --paint: #2F5796; --paint-ink: #E4EDFF; }
+  .sign-label {
+    position: relative;
+    z-index: 1;
+    display: block;
+    width: fit-content;
+    max-width: 100%;
+    padding: 0.35em 0.75em;
+    font-family: var(--font-fredoka), sans-serif;
+    font-size: var(--label-size, 1.05rem);
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: 0;
+    color: var(--label-ink, #7D5200);
+    background-color: var(--label, #FFDDE0);
+  }
+  .sign-paint {
+    display: block;
+    width: fit-content;
+    max-width: calc(100% - var(--sign-in, 1.25rem));
+    margin-left: var(--sign-in, 1.25rem);
+    padding: 0.6em 1.25em 0.45em 1.05em;
+    font-size: var(--sign-size, 1.9rem);
+    font-weight: 700;
+    line-height: 1.02;
+    color: var(--paint-ink);
+    background-color: var(--paint);
+    clip-path: polygon(0 9%, 100% 0, 97% 97%, 3% 100%);
+  }
+  .sign-label + .sign-paint { margin-top: -0.5rem; }
+  .sign-page { --label-size: 1.45rem; --sign-size: 4.25rem; }
+  .sign-hero { --label-size: 1.9rem; --sign-size: 4.5rem; --sign-in: 2rem; }
+  .sign-part { --label-size: 1.15rem; --sign-size: 2.75rem; }
+  @media (max-width: 1000px) {
+    .sign { --sign-in: 0.75rem; }
+    .sign-board { --label-size: 0.98rem; --sign-size: 1.65rem; }
+    .sign-page { --label-size: 1.15rem; --sign-size: clamp(2.2rem, 11vw, 3.6rem); }
+    .sign-hero { --label-size: clamp(1.05rem, 5vw, 1.6rem); --sign-size: clamp(2.4rem, 11.5vw, 3.7rem); }
+    .sign-part { --sign-size: 2rem; }
+  }
+
+  /* The shop's white window frame, around its photos and its neon. */
+  .frame {
+    padding: 0.7rem;
+    border-radius: 5px;
+    background: linear-gradient(135deg, #fff, #E9E6E0);
+    box-shadow: 0 0 0 1px #CFC9BD, 0 18px 32px -10px var(--cast);
+  }
+
+  /* The neon in the front window: a soft glow, and the tubes drawn sharp on top of it. */
+  .night {
+    border-radius: 2px;
+    background: linear-gradient(118deg, transparent 30%, rgba(255, 255, 255, 0.06) 30.5% 44%, transparent 44.5%), linear-gradient(#201E29, #121118);
+    box-shadow: inset 0 0 0 1px #0B0A10, inset 0 6px 18px rgba(0, 0, 0, 0.6);
+  }
+  .neon { --tube-orange: #FFAE5E; --tube-blue: #86AEFF; --tube-pink: #FF8BDD; font-family: var(--font-neon), sans-serif; }
+  .neon-glow { --tube-orange: #FF7A14; --tube-blue: #2F62FF; --tube-pink: #FF2FB9; filter: blur(7px); }
+  .neon-off { --tube-orange: #5E5967; --tube-blue: #5E5967; --tube-pink: #5E5967; }
+  .tube-orange { fill: var(--tube-orange); }
+  .tube-blue { fill: var(--tube-blue); }
+  .tube-pink { fill: var(--tube-pink); font-family: var(--font-pacifico), cursive; }
+  .tube-line { fill: none; stroke: var(--tube-pink); stroke-width: 5; stroke-linecap: round; }
+
+  /* The same window, small enough for the header. The word is the state, so it never reads "Open" when it isn't. */
+  .little-sign {
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    width: 4.9rem;
+    height: 2.1rem;
+    border: 3px solid #FBFAF7;
+    border-radius: 3px;
+    font-family: var(--font-neon), sans-serif;
+    font-size: 1rem;
+    line-height: 1;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #BDB6C6;
+    background: linear-gradient(#201E29, #121118);
+    box-shadow: 0 0 0 1px #CFC9BD, 0 4px 8px -3px var(--cast);
+  }
+  @media (width < 22rem) {
+    .little-sign { width: 4rem; font-size: 0.85rem; letter-spacing: 0.03em; }
+  }
+  .little-sign-lit { color: #B4CBFF; text-shadow: 0 0 7px #2F62FF, 0 0 2px #2F62FF; }
 
   /* ---- Words ---- */
 
-  /* The shop's name, in pink with the logo ribbon's cream rim; in cream on the dark bands. */
-  .wordmark {
-    font-family: var(--font-pacifico), cursive;
-    color: var(--pink);
-    text-shadow: 1.5px 1.5px 0 rgba(255, 255, 255, 0.9), 3px 3px 0 rgba(216, 91, 132, 0.25);
-  }
-  .on-teal .wordmark {
-    color: var(--bone);
-    text-shadow: 1.5px 1.5px 0 rgba(37, 110, 122, 0.4), 3px 3px 0 rgba(0, 0, 0, 0.15);
-  }
+  .wordmark { font-family: var(--font-pacifico), cursive; color: var(--name); }
+  .on-teal .wordmark { color: var(--bone); }
 
   .eyebrow {
     font-family: var(--font-fredoka), sans-serif;
-    font-size: 0.76rem;
+    font-size: 1.05rem;
     font-weight: 600;
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
-    color: var(--magenta-deep);
+    color: var(--magenta-ink);
   }
   .on-teal .eyebrow { color: var(--lemon-light); }
-  .callout .eyebrow { color: var(--magenta-ink); }
 
-  .divider {
-    position: relative;
-    width: 6rem;
-    height: 2px;
-    background: linear-gradient(to right, transparent, var(--pink), transparent);
-  }
-  .divider::after {
-    content: "✦";
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    padding: 0 0.5rem;
-    font-size: 0.9rem;
-    color: var(--magenta);
-    background: var(--cream);
-  }
-
-  .badge {
+  .sold-out {
     display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
     padding: 0.3rem 0.85rem;
     border-radius: 9999px;
     font-family: var(--font-fredoka), sans-serif;
-    font-size: 0.76rem;
+    font-size: 0.8rem;
     font-weight: 600;
-    letter-spacing: 0.02em;
-  }
-  .badge-pink { color: var(--magenta-ink); background-color: var(--pink-soft); }
-  .badge-teal { color: var(--teal-deep); background-color: var(--teal-soft); }
-  .badge-dark { color: var(--bone); background-color: var(--charcoal); }
-  .badge-dot::before {
-    content: "";
-    width: 0.45rem;
-    height: 0.45rem;
-    border-radius: 9999px;
-    background: currentColor;
+    color: var(--bone);
+    background-color: var(--charcoal);
   }
 
-  .price-tag {
-    display: inline-flex;
-    align-items: center;
-    padding: 0.12rem 0.7rem;
-    border: 1.5px solid var(--lemon-deep);
-    border-radius: 9999px;
-    font-family: var(--font-fredoka), sans-serif;
-    font-size: 0.95rem;
-    font-weight: 600;
-    white-space: nowrap;
-    background-color: var(--lemon-soft);
-  }
+  .price { font-family: var(--font-fredoka), sans-serif; font-size: 1.3rem; font-weight: 600; color: var(--pine); }
   .price-was { font-weight: 500; color: var(--stone); }
   .sale-chip {
     display: inline-flex;
@@ -254,54 +362,46 @@
     border: 1.5px solid var(--magenta-ink);
     border-radius: 9999px;
     font-family: var(--font-fredoka), sans-serif;
-    font-size: 0.72rem;
+    font-size: 0.75rem;
     font-weight: 600;
-    letter-spacing: 0.02em;
     color: var(--magenta-ink);
     background: var(--pink-soft);
   }
 
   /* ---- Buttons ---- */
 
-  /* A candy button that presses into its own shadow. */
   .btn-pop,
-  .btn-teal,
   .btn-line,
   .btn-cream,
+  .btn-paper,
   .btn-locked {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
-    padding: var(--button-room, 0.8rem 1.9rem);
-    border: var(--outline-width) solid var(--button-edge, var(--charcoal));
+    min-height: var(--button-high, 3.1rem);
+    padding: var(--button-room, 0.6rem 1.7rem);
+    border: 2px solid transparent;
     border-radius: 9999px;
     font-family: var(--font-fredoka), sans-serif;
-    font-size: var(--button-text, 1rem);
+    font-size: var(--button-text, 1.0625rem);
     font-weight: 600;
-    line-height: var(--button-line, 1.5);
+    line-height: 1.2;
     text-align: center;
-    transition: transform 0.14s ease, box-shadow 0.14s ease, background-color 0.25s ease, color 0.2s ease;
+    transition: background-color 0.2s ease, color 0.2s ease;
   }
-  .btn-pop,
-  .btn-teal {
-    color: var(--bone);
-    box-shadow: var(--shadow-pop);
-  }
-  .btn-pop { letter-spacing: 0.01em; background-color: var(--magenta-deep); }
+  .btn-pop { color: var(--bone); background-color: var(--magenta-deep); }
   .btn-pop:hover { background-color: var(--magenta-ink); }
-  .btn-teal { background-color: var(--teal-deep); }
-  .btn-teal:hover { background-color: var(--teal-dark); }
-  :is(.btn-pop, .btn-teal):hover { transform: translate(2px, 2px); box-shadow: var(--shadow-button); }
-  :is(.btn-pop, .btn-teal):active { transform: translate(4px, 4px); box-shadow: none; }
-  .btn-line,
-  .btn-cream { --button-room: 0.8rem 1.7rem; }
-  .btn-line:hover { color: var(--bone); background-color: var(--charcoal); transform: translateY(-1px); }
-  .btn-cream { --button-edge: var(--bone); color: var(--bone); }
-  .btn-cream:hover { color: var(--charcoal); background-color: var(--bone); transform: translateY(-1px); }
+  .btn-line { border-color: var(--charcoal); }
+  .btn-line:hover { color: var(--bone); background-color: var(--charcoal); }
+  .btn-cream { border-color: var(--bone); color: var(--bone); }
+  .btn-cream:hover { color: var(--charcoal); background-color: var(--bone); }
+  /* On a wall: the stripes would run through an open one. */
+  .btn-paper { background-color: var(--board); }
+  .btn-paper:hover { background-color: var(--paper); }
   .btn-locked { border: 2px dashed var(--stone); color: var(--ash); background-color: var(--border); cursor: not-allowed; }
-  .btn-small { --button-text: 0.875rem; --button-line: 1.4286; }
-  :is(.btn-pop, .btn-line):is(:disabled, [aria-disabled="true"]) { opacity: 0.6; box-shadow: none; cursor: not-allowed; }
+  .btn-small { --button-text: 0.95rem; --button-high: 2.75rem; --button-room: 0.45rem 1.15rem; }
+  :is(.btn-pop, .btn-line):is(:disabled, [aria-disabled="true"]) { opacity: 0.55; cursor: not-allowed; }
 
   .round-btn { display: inline-flex; align-items: center; justify-content: center; border-radius: 9999px; line-height: 1; }
   .round-btn:disabled { opacity: 0.4; cursor: not-allowed; }
@@ -309,55 +409,6 @@
   /* A bigger area to press than what's drawn. */
   .tap { position: relative; }
   .tap::after { content: ""; position: absolute; inset: -0.35rem 0; }
-
-  /* ---- Cards ---- */
-
-  .card {
-    border: var(--outline-width) solid var(--charcoal);
-    border-radius: var(--radius-card);
-    background: var(--card-ground, var(--paper));
-    box-shadow: 5px 5px 0 var(--card-shade, var(--pink-shade));
-    transition: transform 0.22s cubic-bezier(0.34, 1.5, 0.64, 1), box-shadow 0.22s ease;
-  }
-  .card:hover { transform: translateY(-4px); box-shadow: 8px 10px 0 var(--card-shade-up, var(--pink-shade-up)); }
-  .card-teal { --card-shade: var(--teal-shade); --card-shade-up: var(--teal-shade-up); }
-  .card-lemon { --card-shade: var(--lemon-shade); --card-shade-up: var(--lemon-shade-up); }
-  .card-candy { --card-ground: var(--candy); }
-
-  /* A callout across the page, on the pink-to-lemon wash. */
-  .callout {
-    border: var(--outline-width) solid var(--charcoal);
-    border-radius: var(--radius-photo);
-    background: var(--candy-wide);
-    box-shadow: var(--callout-shadow, 6px 6px 0 var(--charcoal));
-  }
-  .callout-big { --callout-shadow: 8px 8px 0 var(--charcoal); }
-
-  /* A photo in a charcoal line with a hard shadow. */
-  .photo {
-    border: var(--outline-width) solid var(--photo-line, var(--charcoal));
-    border-radius: var(--photo-corner, var(--radius-photo));
-    box-shadow: var(--photo-drop, 8px 10px 0) var(--photo-shade, var(--pink-shade));
-  }
-  .photo-teal { --photo-shade: var(--teal-shade); }
-  .photo-bone { --photo-line: var(--bone); --photo-shade: var(--magenta-shade); }
-  .photo-big { --photo-corner: 1.75rem; }
-  .photo-small { --photo-corner: var(--radius-card); --photo-drop: 5px 5px 0; }
-  .photo-map { --photo-drop: 6px 6px 0; }
-
-  /* What a size costs, on the menu. */
-  .tier {
-    display: inline-flex;
-    align-items: baseline;
-    gap: 0.375rem;
-    padding: 0.375rem 0.875rem;
-    border: var(--outline-width) solid var(--charcoal);
-    border-radius: 9999px;
-    font-size: 0.875rem;
-    line-height: 1.4286;
-    background: var(--paper);
-    box-shadow: var(--shadow-button);
-  }
 
   /* Something to know, in a line. */
   .note { padding: 0.5rem 0.75rem; border-radius: 0.5rem; font-size: 0.875rem; line-height: 1.4286; }
@@ -367,38 +418,44 @@
   /* ---- Picking one of a few ---- */
 
   .pill {
-    display: inline-block;
-    padding: var(--pill-room, 0.375rem 1rem);
-    border: var(--pill-line, 1.5px) solid var(--border);
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--pill-high, 2.5rem);
+    padding: var(--pill-room, 0.3rem 1rem);
+    border: 2px solid var(--edge);
     border-radius: 9999px;
     font-family: var(--font-fredoka), sans-serif;
-    font-size: var(--pill-text, 0.875rem);
+    font-size: var(--pill-text, 0.95rem);
     font-weight: 600;
-    line-height: var(--pill-high, 1.4286);
+    line-height: 1.25;
     background-color: var(--paper);
     transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
   }
-  .pill-small { --pill-room: 0.25rem 0.75rem; --pill-text: 0.75rem; --pill-high: 1.3333; --pill-ink: var(--charcoal); }
-  .pill-big { --pill-room: 0.5rem 1rem; --pill-line: 2px; }
-  .pill[aria-pressed="true"] { border-color: var(--magenta); color: var(--pill-ink, var(--magenta-ink)); background-color: var(--pink-soft); }
+  .pill-small { --pill-room: 0.2rem 0.75rem; --pill-text: 0.82rem; --pill-high: 2rem; }
+  .pill-big { --pill-room: 0.4rem 1.05rem; --pill-text: 1rem; --pill-high: 2.875rem; }
+  .pill:is([aria-pressed="true"], [aria-current="true"]) { border-color: var(--magenta-deep); color: var(--magenta-ink); background-color: var(--pink-soft); box-shadow: inset 0 0 0 1px var(--magenta-deep); }
   .pill:disabled { color: var(--stone); cursor: not-allowed; }
   .pill-small:disabled { text-decoration: line-through; }
   .pill-big:disabled { opacity: 0.55; }
 
   .choice {
     flex: 1;
-    padding: 0.625rem 1rem;
-    border: var(--outline-width) solid var(--charcoal);
+    min-height: 3rem;
+    padding: 0.5rem 1rem;
+    border: 2px solid var(--edge);
     border-radius: 9999px;
     font-family: var(--font-fredoka), sans-serif;
-    font-size: 0.875rem;
+    font-size: 1rem;
     font-weight: 600;
-    line-height: 1.4286;
     background-color: var(--paper);
     transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
   }
-  .choice[aria-pressed="true"] { color: var(--magenta-ink); background-color: var(--pink-soft); box-shadow: var(--shadow-button); }
+  .choice[aria-pressed="true"] { border-color: var(--magenta-deep); color: var(--magenta-ink); background-color: var(--pink-soft); box-shadow: inset 0 0 0 1px var(--magenta-deep); }
   .choice:disabled { border: 2px dashed var(--stone); color: var(--ash); background-color: var(--border); box-shadow: none; cursor: not-allowed; }
+
+  /* The parts of the menu, over the shelf. */
+  .tab { min-height: 2.75rem; padding: 0 1.1rem; border-radius: 9999px; font-family: var(--font-fredoka), sans-serif; font-weight: 600; }
+  .tab[aria-pressed="true"] { color: var(--bone); background-color: var(--teal-deep); }
 
   /* ---- Boxes ---- */
 
@@ -406,343 +463,316 @@
     display: block;
     width: 100%;
     padding: 0.625rem 1rem;
-    border: var(--outline-width) solid var(--charcoal);
+    border: var(--outline-width) solid var(--outline);
     border-radius: var(--radius-field);
     font-family: var(--font-nunito), sans-serif;
     font-size: 1rem;
     background-color: var(--paper);
-    box-shadow: var(--shadow-button);
   }
   textarea.box { resize: none; }
   select.box { padding-right: 2.25rem; appearance: none; }
   select.box:has(option[value=""]:checked) { color: var(--stone); }
   .box option { color: var(--charcoal); }
   .box[autocapitalize="characters"] { text-transform: uppercase; }
-  .box:disabled { border: 2px dashed var(--stone); color: var(--ash); background-color: var(--border); box-shadow: none; opacity: 1; cursor: not-allowed; }
+  .box[aria-invalid="true"] { border-color: var(--magenta-ink); }
+  .box:disabled { border: 2px dashed var(--stone); color: var(--ash); background-color: var(--border); opacity: 1; cursor: not-allowed; }
   .problem { font-size: 0.875rem; font-weight: 600; line-height: 1.4286; color: var(--magenta-ink); }
 
   /* The search and the filters over the drinks. 16px on anything touched, or an iPhone zooms in. */
   .filter {
     width: 100%;
-    padding: 0.5rem 2.25rem 0.5rem 1rem;
-    border: var(--outline-width) solid var(--charcoal);
+    min-height: 2.75rem;
+    padding: 0.4rem 2.25rem 0.4rem 1rem;
+    border: var(--outline-width) solid var(--outline);
     border-radius: 9999px;
     font-family: var(--font-fredoka), sans-serif;
     font-size: 1rem;
     line-height: 1.5;
     background-color: var(--paper);
-    box-shadow: var(--shadow-button);
     appearance: none;
   }
   select.filter { font-weight: 600; }
-  input.filter { padding: 0.5rem 2.5rem 0.5rem 2.25rem; }
+  input.filter { padding: 0.4rem 2.5rem 0.4rem 2.4rem; }
   .filter::-webkit-search-cancel-button { display: none; }
-  @media (min-width: 640px) and (pointer: fine) {
-    .filter { font-size: 0.875rem; line-height: 1.4286; }
-  }
 
   .switch {
     position: relative;
     flex: none;
-    width: 44px;
-    height: 26px;
-    border: var(--outline-width) solid var(--charcoal);
+    width: 48px;
+    height: 28px;
     border-radius: 9999px;
-    background: var(--border);
+    background: var(--stone);
     transition: background-color 0.2s ease;
   }
   .switch::after {
     content: "";
     position: absolute;
-    top: 2px;
-    left: 2px;
-    width: 18px;
-    height: 18px;
+    top: 3px;
+    left: 3px;
+    width: 22px;
+    height: 22px;
     border-radius: 9999px;
-    background: var(--paper);
-    box-shadow: 0 0 0 1.5px var(--charcoal);
+    background: #fff;
     transition: transform 0.2s ease;
   }
   [aria-checked="true"] > .switch { background: var(--magenta-deep); }
-  [aria-checked="true"] > .switch::after { transform: translateX(18px); }
+  [aria-checked="true"] > .switch::after { transform: translateX(20px); }
 
-  .stepper { display: inline-flex; align-items: center; border: 1.5px solid var(--border); border-radius: 9999px; }
+  .stepper { display: inline-flex; align-items: center; border: 1.5px solid var(--edge); border-radius: 9999px; }
   .stepper-count { box-sizing: content-box; min-width: 1ch; padding: 0.125rem 0.5rem; border-radius: 9999px; font-weight: 600; text-align: center; }
 
   /* Google's and Square's own: the badge would cover the page (its notice stands at the form instead), and the card
      field keeps an empty line under it. */
   .grecaptcha-badge { visibility: hidden; }
-  .card-field { min-height: 3.5rem; padding: 0.25rem; border: var(--outline-width) solid var(--charcoal); border-radius: var(--radius-field); background-color: var(--paper); }
+  .card-field { min-height: 3.5rem; padding: 0.25rem; border: var(--outline-width) solid var(--outline); border-radius: var(--radius-field); background-color: var(--paper); }
   .card-field .sq-card-message:not(.sq-card-message-error) { display: none; }
 
-  /* ---- Grounds ---- */
+  /* ---- Cups and the customizer ---- */
 
-  .section-room { padding: 5.5rem 1rem; }
-  @media (max-width: 768px) {
-    .section-room { padding: 3.5rem 1rem; }
+  .cup-shadow { filter: drop-shadow(0 5px 4px var(--cast-warm)); }
+  /* Where a cup touches the counter. */
+  .stands::after {
+    content: "";
+    position: absolute;
+    inset: auto 8% 0 14%;
+    z-index: -1;
+    height: 26px;
+    border-radius: 50%;
+    background: #4D2508;
+    filter: blur(10px);
+    opacity: 0.55;
   }
 
-  /* The fizz: dots under a wash that clears them behind the words. */
-  .dots {
-    position: relative;
-    overflow: hidden;
-    background-color: var(--dots-ground, transparent);
-    background-image: radial-gradient(var(--dots-color, var(--pink)) 1.4px, transparent 1.4px);
-    background-size: 24px 24px;
-  }
-  .dots::before { content: ""; position: absolute; inset: 0; }
-  .dots-pink::before { background: linear-gradient(180deg, var(--pink-soft) 0%, var(--cream) var(--wash-end, 70%)); opacity: var(--wash, 0.8); }
-  .dots-home { --wash-end: 62%; --wash: 0.85; }
-  .dots-lemon::before { background: linear-gradient(180deg, var(--lemon-soft) 0%, var(--cream) 70%); opacity: 0.8; }
-  .dots-teal::before { background: linear-gradient(180deg, var(--teal-soft) 0%, var(--cream) 68%); opacity: 0.75; }
-  .dots-spot { --dots-ground: var(--pink-soft); --dots-color: var(--teal); }
-  .dots-spot::before { background: radial-gradient(62% 68% at 50% 48%, rgba(252, 248, 236, 0.95) 0%, rgba(251, 221, 231, 0.82) 46%, rgba(251, 221, 231, 0) 80%); }
+  /* The sticker on the shop's grab-and-go cups, written on by hand. */
+  .sticker { filter: drop-shadow(0 5px 7px var(--cast-warm)); transform: rotate(7deg); }
+  .sticker text { font-family: var(--font-hand), cursive; fill: var(--charcoal); }
 
-  /* Soft light from the corners of the dark bands: pink from the top right, lemon from the bottom left. */
-  .glow-pink::before,
-  .glow-lemon::after { content: ""; position: absolute; border-radius: 9999px; filter: blur(64px); pointer-events: none; }
-  .glow-pink::before {
-    top: 0;
-    right: 0;
-    width: var(--glow-size, 500px);
-    height: var(--glow-size, 500px);
-    background: radial-gradient(circle, var(--pink) 0%, transparent 70%);
-    opacity: var(--glow, 0.2);
-    transform: translate(30%, -30%);
+  .stream {
+    position: absolute;
+    bottom: var(--reach-up, 0);
+    left: calc(50% - 4px);
+    width: 12px;
+    height: 200vh;
+    border-radius: 0 0 8px 8px;
+    background: var(--syrup);
+    box-shadow: inset 3px 0 2px rgba(255, 255, 255, 0.55), inset -2px 0 2px rgba(0, 0, 0, 0.12);
   }
-  .glow-lemon::after {
-    bottom: 0;
-    left: 0;
-    width: 420px;
-    height: 420px;
-    background: radial-gradient(circle, var(--lemon) 0%, transparent 70%);
-    opacity: var(--glow-low, 0.12);
-    transform: translate(-30%, 30%);
-  }
-  .glow-menu { --glow: 0.3; --glow-low: 0.25; }
-  .glow-band { --glow-size: 420px; --glow: 0.25; }
 
-  /* What stays on top while the page scrolls under it. */
-  .glass { background-color: var(--cream-glass); backdrop-filter: blur(12px); }
-  .glass-teal { border-top: 1px solid var(--lemon-edge); background-color: var(--teal-glass); backdrop-filter: blur(8px); }
+  /* One of a few steps, over what it asks. */
+  .step { width: 100%; padding: 0.6rem 0 0.35rem; border-top: 4px solid var(--border); font-family: var(--font-fredoka), sans-serif; font-size: 0.95rem; font-weight: 600; text-align: left; color: var(--ash); }
+  .step[aria-current="step"] { border-color: var(--magenta-deep); color: var(--magenta-ink); }
+  .step:disabled { cursor: not-allowed; }
 
-  /* The shop's sign over the photo, hung from its hook. */
-  .sign {
-    border: var(--outline-width) solid var(--charcoal);
-    border-radius: 1rem;
-    background: var(--paper);
-    box-shadow: 6px 7px 0 var(--sign-shade, var(--pink-shade-up));
-    transform: rotate(-1.5deg);
+  /* The syrups in the holes of their white shelf. */
+  .rack-slot { position: relative; padding: 0 3px 20px; }
+  .rack-slot::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    z-index: 2;
+    height: 28px;
+    background: linear-gradient(#fff 0 3px, #FCFAF5 3px, #EFE9DE 78%, #D8D0C2);
+    box-shadow: 0 12px 14px -8px var(--cast-warm);
   }
-  .sign-open { --sign-shade: var(--leaf-shade); }
+  .bottle { position: relative; display: block; width: 100%; max-width: 54px; margin-inline: auto; transition: transform 0.3s cubic-bezier(0.3, 1.3, 0.5, 1), opacity 0.2s ease; }
+  .bottle:hover:not(:disabled) { transform: translateY(-4px); }
+  .bottle[aria-pressed="true"] { transform: translateY(-16px); }
+  .bottle:disabled { opacity: 0.4; cursor: not-allowed; }
+  .bottle-name {
+    position: absolute;
+    inset: 51% 3px auto;
+    display: flex;
+    height: 41%;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-fredoka), sans-serif;
+    font-size: 0.8rem;
+    font-weight: 600;
+    line-height: 1.05;
+    text-align: center;
+    writing-mode: vertical-rl;
+    rotate: 180deg;
+  }
+  .picked-mark {
+    position: absolute;
+    top: -10px;
+    left: 50%;
+    z-index: 1;
+    display: grid;
+    width: 22px;
+    height: 22px;
+    margin-left: -11px;
+    place-items: center;
+    border-radius: 50%;
+    color: var(--bone);
+    background: var(--magenta-deep);
+    opacity: 0;
+  }
+  [aria-pressed="true"] > .picked-mark { opacity: 1; }
+
+  /* A can to pick, its name under it. */
+  .pick-can { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 0.5rem; padding: 0.85rem 0.35rem 0.7rem; border: 2px solid transparent; border-radius: var(--radius-field); transition: background-color 0.15s ease, border-color 0.15s ease; }
+  .pick-can:hover { background-color: var(--paper); }
+  .pick-can[aria-pressed="true"] { border-color: var(--magenta-deep); background-color: var(--pink-soft); }
+  .can { display: block; width: auto; height: 104px; filter: drop-shadow(0 6px 5px var(--cast-warm)); }
+  .can-metal { fill: #C9CCD2; }
+  .can-rim { fill: none; stroke: #7E828B; stroke-width: 1.5; }
+  .can-stripes { fill: none; stroke: var(--can-stripe); stroke-width: 9; }
+  .can-glass { fill: #EFF3EF; stroke: #A9B3AE; stroke-width: 2; }
+  .can-handle { fill: none; stroke: #BFC8C3; stroke-width: 7; }
+  .can-lemon { fill: #FFF1B8; stroke: var(--can-stripe); stroke-width: 4; }
+  .can-lemon-lines { stroke: var(--can-stripe); stroke-width: 2.5; }
+  .can-shine { stroke: #fff; stroke-width: 4; stroke-linecap: round; opacity: 0.6; }
+
+  /* ---- Soady's shades ---- */
+
+  .shades { transition: transform 0.9s cubic-bezier(0.3, 1.25, 0.5, 1), opacity 0.25s ease; }
+  .shades-off { transform: translate(60px, -560px) rotate(-16deg); opacity: 0; }
 
   .no-scrollbar { scrollbar-width: none; }
   .no-scrollbar::-webkit-scrollbar { display: none; }
 
   /* ---- Motion ---- */
 
-  .twinkle { animation: twinkle 3s ease-in-out infinite; }
   .fade-in-up { animation: fadeInUp 0.6s ease-out both; }
-  .stagger-1 { animation-delay: 0.1s; }
-  .stagger-2 { animation-delay: 0.2s; }
-  .stagger-3 { animation-delay: 0.3s; }
-  .stagger-4 { animation-delay: 0.4s; }
 
   /* ---- Big Poppa's Kettle Corn ----
-     The shop's popcorn brand has a look of its own, from its neon logo (cyan, lime and pink on black), the shop's brick
-     wall and the black-and-gold Elite Eats label. */
+     The shop's popcorn brand has a look of its own: the popcorn room's brick wall, pipe shelves and cassettes, its neon
+     logo, and the red and blue spatter on its banner out front. */
 
-  .bp-scope {
-    --bp-black: #0a0a0c;
-    --bp-ink: #08080a;
-    --bp-cyan: #2fe3f0;
-    --bp-lime: #b4f52a;
-    --bp-pink: #ff2f92;
-    --bp-yellow: #f2e520;
-    --bp-purple: #a25cff;
-    --bp-gold: #d8b45a;
-    --bp-gold-soft: #efd9a0;
-    --bp-gold-ink: #1c150a;
-    --bp-bone: #f4f1ea;
-    --bp-muted: #a7a2b0;
-    --ring: var(--bp-cyan);
-    color: var(--bp-bone);
-    background-color: var(--bp-black);
+  .brick {
+    --ring: #2FE3F0;
+    --bp-lime: #C9F24B;
+    --bp-pink: #FF3D94;
+    --bp-gold: #E9C46A;
+    --bp-black: #17141A;
+    color: #fff;
+    background: radial-gradient(120% 90% at 50% 30%, rgba(15, 8, 10, 0.28), rgba(15, 8, 10, 0.74)), url("/paint/brick.webp") 50% 0 / 960px 480px;
   }
-  /* The neon a piece is painted in, and the second one behind its letters. */
-  .neon-cyan { --neon: var(--bp-cyan); }
-  .neon-lime { --neon: var(--bp-lime); }
-  .neon-pink { --neon: var(--bp-pink); }
-  .neon-yellow { --neon: var(--bp-yellow); }
-  .neon-purple { --neon: var(--bp-purple); }
-  .neon-gold { --neon: var(--bp-gold); }
-  .neon-bone { --neon: var(--bp-bone); }
-  .behind-cyan { --neon-behind: var(--bp-cyan); }
-  .behind-lime { --neon-behind: var(--bp-lime); }
-  .behind-pink { --neon-behind: var(--bp-pink); }
-  .behind-purple { --neon-behind: var(--bp-purple); }
-  .behind-dark { --neon-behind: #1c1405; }
-  .bp-drips { filter: drop-shadow(0 2px 7px var(--neon)); }
-  .bp-scope p { color: var(--bp-words, var(--bp-muted)); }
-  .bp-words { --bp-words: var(--bp-bone); opacity: 0.85; }
-
-  .bp-graffiti { font-family: var(--font-bangers), var(--font-fredoka), sans-serif; letter-spacing: 0.02em; line-height: 0.95; }
-  .bp-tag { font-family: var(--font-marker), var(--font-pacifico), cursive; }
-  .bp-tag-lime { text-shadow: 0 0 5px rgba(180, 245, 42, 0.6), 0 0 18px rgba(180, 245, 42, 0.35); }
-  .bp-tag-pink { text-shadow: 0 0 5px rgba(255, 47, 146, 0.7), 0 0 20px rgba(255, 47, 146, 0.42); }
-  .bp-tag-gold { --bp-words: var(--bp-gold-soft); }
-
-  /* Bubble-tag lettering: a dark outline behind it and a block shadow in a second color. */
-  .bp-throw {
-    font-family: var(--font-bangers), var(--font-fredoka), sans-serif;
-    font-weight: 400;
-    letter-spacing: var(--throw-spacing, 0.02em);
-    color: var(--neon);
-    -webkit-text-stroke: var(--throw-stroke, 3px) var(--bp-ink);
-    paint-order: stroke fill;
-    text-shadow: var(--throw-drop, 3px 3px 0 var(--neon-behind), 4px 4px 0 rgba(0, 0, 0, 0.55), 7px 8px 14px rgba(0, 0, 0, 0.5));
-    transform: rotate(var(--throw-tilt, -2deg));
-  }
-  .bp-throw-name { --throw-spacing: 0.015em; }
-  .bp-throw-under { --throw-spacing: 0.015em; --throw-tilt: 2deg; }
-  .bp-throw-huge {
-    --throw-stroke: 5px;
-    --throw-drop: 5px 5px 0 var(--neon-behind), 7px 7px 0 rgba(0, 0, 0, 0.6), 11px 13px 20px rgba(0, 0, 0, 0.55);
-  }
-
-  .bp-spray {
+  /* Paint thrown along the joint and running down the wall: Big Poppa's own way to start a band. */
+  .paint-edge {
     position: absolute;
-    inset: 0;
-    background-image: radial-gradient(rgba(255, 47, 146, 0.12) 1.5px, transparent 1.7px), radial-gradient(rgba(47, 227, 240, 0.09) 1.5px, transparent 1.7px);
-    background-size: 28px 28px, 44px 44px;
-    background-position: 0 0, 14px 14px;
+    inset: -96px 0 auto;
+    z-index: 1;
+    height: 210px;
+    pointer-events: none;
+    background: url("/paint/divider.webp") 50% 0 / 1440px 210px repeat-x;
+    filter: drop-shadow(0 5px 4px rgba(0, 0, 0, 0.45));
   }
-  .bp-brick {
-    background-color: #1a1013;
-    background-image:
-      linear-gradient(335deg, rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0.55)),
-      linear-gradient(90deg, rgba(0, 0, 0, 0.4) 2px, transparent 2px),
-      linear-gradient(rgba(0, 0, 0, 0.4) 2px, transparent 2px),
-      linear-gradient(90deg, rgba(255, 120, 90, 0.05) 1px, transparent 1px);
-    background-size: auto, 62px 26px, 62px 26px, 31px 26px;
-    background-position: 0 0, 0 0, 0 0, 31px 13px;
-  }
-  .bp-concrete {
-    background-color: #101013;
-    background-image:
-      radial-gradient(120px 90px at 15% 20%, rgba(255, 255, 255, 0.035), transparent 70%),
-      radial-gradient(160px 120px at 80% 30%, rgba(0, 0, 0, 0.45), transparent 70%),
-      radial-gradient(140px 110px at 60% 80%, rgba(255, 255, 255, 0.03), transparent 70%),
-      radial-gradient(200px 160px at 30% 90%, rgba(0, 0, 0, 0.5), transparent 70%);
-  }
-  .bp-gold-room { background-color: #0c0a06; }
-  .bp-gold-room::before { content: ""; position: absolute; inset: 0; background: radial-gradient(60% 60% at 70% 30%, rgba(216, 180, 90, 0.18) 0%, transparent 70%); opacity: 0.6; }
-  .bp-dim { position: absolute; inset: 0; background-color: rgba(10, 10, 12, 0.72); }
-  .bp-dusk { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(10, 10, 12, 0.35) 0%, rgba(10, 10, 12, 0.9) 100%); }
-  .bp-glow { position: absolute; border-radius: 9999px; background: var(--glow-paint, var(--neon)); filter: blur(60px); pointer-events: none; }
-  .bp-glow-soft { --glow-paint: radial-gradient(circle, var(--neon) 0%, transparent 65%); }
-
-  /* A swipe of the marker behind a small label, with ragged edges. */
-  .bp-swipe {
-    position: relative;
-    display: inline-block;
-    isolation: isolate;
-    padding: 0.15rem 0.7rem;
-    font-family: var(--font-bangers), var(--font-fredoka), sans-serif;
-    font-size: 1.125rem;
-    letter-spacing: 0.02em;
-    line-height: 0.95;
-    color: var(--bp-black);
-  }
-  .bp-swipe::before {
-    content: "";
+  /* One of the popcorn room's shelves, a pine plank on black pipe, between the wall and a photo. */
+  .pipe-shelf {
     position: absolute;
-    inset: 0;
-    z-index: -1;
-    background: var(--neon);
-    opacity: 0.9;
-    clip-path: polygon(2% 12%, 20% 4%, 46% 10%, 72% 2%, 96% 8%, 99% 40%, 97% 74%, 99% 94%, 74% 90%, 48% 97%, 22% 91%, 3% 96%, 1% 62%, 3% 34%);
-    transform: rotate(-1.5deg);
+    inset: -1.5rem 0 auto;
+    z-index: 2;
+    height: 52px;
+    background:
+      linear-gradient(rgba(255, 255, 255, 0.45), transparent 22%, transparent 72%, rgba(110, 62, 20, 0.45)) 0 0 / 100% 28px no-repeat,
+      url("/paint/pine.webp") 50% 0 / 1800px 28px repeat-x,
+      linear-gradient(90deg, transparent calc(50% - 17px), #0B0A0D calc(50% - 17px), #3D3A43 calc(50% - 8px), #0B0A0D calc(50% + 17px), transparent calc(50% + 17px)) 50% 28px / 320px 24px repeat-x,
+      linear-gradient(#08070A, #57535F 32%, #1B191F 62%, #050406) 0 32px / 100% 15px no-repeat;
+    filter: drop-shadow(0 12px 10px rgba(0, 0, 0, 0.6));
   }
+  @media (max-width: 768px) {
+    .paint-edge { top: -72px; }
+  }
+  /* Room for the paint that runs down. */
+  .paint-edge + .room { padding-top: 9.5rem; }
+  .bp-logo { filter: drop-shadow(0 0 14px rgba(70, 200, 255, 0.4)) drop-shadow(0 5px 4px rgba(0, 0, 0, 0.7)); }
+  .bp-marker { font-family: var(--font-marker), cursive; color: var(--bp-marker, #fff); }
+  .bp-marker-lime { --bp-marker: var(--bp-lime); }
+  .bp-title { font-family: var(--font-bangers), sans-serif; font-weight: 400; letter-spacing: 0.02em; color: var(--bp-title, var(--bp-lime)); }
+  .bp-title-gold { --bp-title: var(--bp-gold); }
+  .bp-name { letter-spacing: 0.02em; text-shadow: 2px 2px 0 rgba(0, 0, 0, 0.28); }
+  .bp-panel { border-radius: var(--radius); color: #fff; background-color: var(--bp-black); box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6); }
 
   .bp-btn,
-  .bp-btn-line,
-  .bp-btn-gold {
+  .bp-btn-line {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    padding: 0.72rem 1.7rem;
-    border: 2px solid var(--neon);
+    min-height: 3.1rem;
+    padding: 0.6rem 1.7rem;
+    border: 2px solid var(--bp-pink);
     border-radius: 9999px;
-    font-family: var(--font-bangers), sans-serif;
-    font-size: 1.05rem;
-    letter-spacing: 0.05em;
+    font-family: var(--font-fredoka), sans-serif;
+    font-size: 1.0625rem;
+    font-weight: 600;
     text-align: center;
-    color: var(--bp-black);
-    background-color: var(--neon);
-    transition: transform 0.15s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+    color: #1A0711;
+    background-color: var(--bp-pink);
+    transition: background-color 0.2s ease, color 0.2s ease;
   }
-  :is(.bp-btn, .bp-btn-line, .bp-btn-gold):hover { transform: translateY(-2px); }
-  :is(.bp-btn, .bp-btn-line, .bp-btn-gold):active { transform: none; }
-  .bp-btn { --neon: var(--bp-pink); box-shadow: 0 0 18px rgba(255, 47, 146, 0.5); }
-  .bp-btn:hover { box-shadow: 0 0 30px rgba(255, 47, 146, 0.85); }
-  .bp-btn-line { --neon: var(--bp-cyan); color: var(--bp-cyan); background-color: transparent; box-shadow: 0 0 14px rgba(47, 227, 240, 0.3); }
-  .bp-btn-line:hover { background-color: rgba(47, 227, 240, 0.12); box-shadow: 0 0 26px rgba(47, 227, 240, 0.6); }
-  .bp-btn-gold { --neon: var(--bp-gold); color: var(--bp-gold-ink); box-shadow: 0 0 18px rgba(216, 180, 90, 0.4); }
-  .bp-btn-gold:hover { background-color: var(--bp-gold-soft); box-shadow: 0 0 28px rgba(216, 180, 90, 0.7); }
+  .bp-btn:hover { background-color: #FF6BAE; }
+  .bp-btn-line { border-color: #fff; color: #fff; background-color: var(--bp-black); }
+  .bp-btn-line:hover { color: var(--bp-black); background-color: #fff; }
 
-  /* A flavor on a sticker, slapped on the wall; under the pointer it straightens. */
-  .bp-sticker {
-    display: inline-block;
-    padding: 0.5rem 1.05rem 0.4rem;
-    border: 2.5px solid var(--bp-ink);
-    border-radius: 12px;
-    font-family: var(--font-bangers), sans-serif;
-    font-size: clamp(1.05rem, 0.9rem + 1.3vw, 1.85rem);
-    letter-spacing: 0.03em;
-    line-height: 1;
-    color: var(--bp-ink);
-    background-color: var(--neon);
-    box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.6);
-    transform: rotate(var(--sticker-tilt));
-    transition: transform 0.16s ease, box-shadow 0.16s ease;
-  }
-  .bp-sticker:hover { transform: translateY(-3px) scale(1.05); box-shadow: 5px 6px 0 rgba(0, 0, 0, 0.6); }
+  /* A flavor's color: on its tape, its boombox and its paint. */
+  .flavor-corn { --flavor: #F5B83D; }
+  .flavor-lime { --flavor: #9BD12F; }
+  .flavor-cherry { --flavor: #FF4F7E; }
+  .flavor-cyan { --flavor: #35C7DF; }
+  .flavor-purple { --flavor: #A06CF0; }
+  .flavor-yellow { --flavor: #FFD84A; }
+  .flavor-blue { --flavor: #4BB4F0; }
+  .flavor-toast { --flavor: #E98B5B; }
+  .flavor-orange { --flavor: #FF9E2C; }
+  .flavor-gold { --flavor: #D9B257; }
 
-  /* A photo taped to the wall. */
-  .bp-flyer {
-    overflow: hidden;
-    border: 5px solid var(--bp-bone);
-    border-radius: var(--flyer-corner, 10px);
-    box-shadow: var(--flyer-shadow, 0 20px 44px -18px rgba(0, 0, 0, 0.85));
-  }
-  .bp-flyer-small { --flyer-corner: 8px; --flyer-shadow: 0 18px 38px -16px rgba(0, 0, 0, 0.8); }
-  .bp-tape::before {
-    content: "";
+  .tape { display: block; width: 100%; height: auto; filter: drop-shadow(0 6px 5px rgba(0, 0, 0, 0.55)); }
+  .tape-name { font-family: var(--font-marker), cursive; fill: #1D1A22; }
+  .tape-pick { position: relative; padding-bottom: 40px; }
+  .tape-pick > svg { transition: transform 0.25s ease; }
+  .tape-pick:hover > svg { transform: translateY(-4px); }
+  .tape-pick[aria-pressed="true"] > svg { transform: translateY(-12px); }
+  .tape-pick > .pine { bottom: 18px; }
+  /* Under the one that plays. */
+  .tape-pick[aria-pressed="true"]::after { content: ""; position: absolute; bottom: 26px; left: 50%; z-index: 2; width: 48px; height: 6px; margin-left: -24px; border-radius: 9px; background: var(--magenta-ink); }
+
+  .boombox { display: block; width: 100%; height: auto; filter: drop-shadow(0 26px 20px rgba(0, 0, 0, 0.65)); }
+  .boombox-screen { font-family: var(--font-neon), sans-serif; fill: var(--flavor); }
+  .boombox-small { font-family: var(--font-fredoka), sans-serif; }
+  .reel { transform-box: fill-box; transform-origin: center; animation: reel 2.2s cubic-bezier(0.2, 0.6, 0.3, 1); }
+
+  /* Paint thrown at the wall; its bricks show through a little. */
+  .splat,
+  .spray {
     position: absolute;
-    top: -0.625rem;
-    left: 50%;
-    z-index: 10;
-    width: 70px;
-    height: 24px;
-    border-inline: 1px solid;
-    border-color: transparent rgba(0, 0, 0, 0.15) transparent rgba(255, 255, 255, 0.35);
-    background: linear-gradient(180deg, rgba(244, 238, 205, 0.62), rgba(224, 216, 170, 0.5));
-    box-shadow: 0 1px 5px rgba(0, 0, 0, 0.35);
-    transform: translateX(-50%) rotate(-3deg);
+    background: var(--flavor);
+    opacity: 0.88;
+    mask: var(--shape) center / 100% 100% no-repeat;
   }
-  .bp-gold-photo { border-radius: var(--radius-photo); box-shadow: 0 24px 60px -20px rgba(216, 180, 90, 0.55); }
-  .bp-gold-line { border: 1.5px solid rgba(216, 180, 90, 0.45); }
-  .bp-logo { filter: drop-shadow(0 0 34px rgba(47, 227, 240, 0.35)); }
-  .bp-name { letter-spacing: 0.02em; text-shadow: 2px 2px 0 rgba(0, 0, 0, 0.28); }
+  .splat { aspect-ratio: 1; translate: -50% 0; animation: hit 0.22s cubic-bezier(0.1, 0.9, 0.3, 1.1); }
+  /* The spatter on the banner out front: blue from the left, red from the right. */
+  .spray { inset-block: -12% -6%; width: min(36%, 430px); }
+  .spray-blue { --flavor: #2B66C4; --shape: url("/paint/spray-left.webp"); left: 0; }
+  .spray-red { --flavor: #C5243B; --shape: url("/paint/spray-right.webp"); right: 0; }
+
+  /* Letters filled with Bomb Pop kettle corn. */
+  .popcorn-letters {
+    font-family: var(--font-bangers), sans-serif;
+    font-size: clamp(3.4rem, 12.2vw, 10rem);
+    font-weight: 400;
+    line-height: 0.98;
+    letter-spacing: 0.015em;
+  }
+  .popcorn-letters > span {
+    display: block;
+    padding: 0.04em 0.06em;
+    color: transparent;
+    background: url("/big-poppa/letters.webp") 50% 30% / 680px;
+    background-clip: text;
+    filter: drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff) drop-shadow(0 7px 3px rgba(0, 0, 0, 0.75));
+  }
 }
 
-@keyframes twinkle {
-  0%, 100% { opacity: 0.35; transform: scale(0.85); }
-  50% { opacity: 1; transform: scale(1.1); }
-}
 @keyframes fadeInUp {
   from { opacity: 0; transform: translateY(20px); }
+}
+@keyframes reel {
+  to { transform: rotate(720deg); }
+}
+@keyframes hit {
+  from { scale: 0.25; opacity: 0.2; }
 }
 
 /* For people who turned motion off, everything is in its place at once. */
@@ -756,5 +786,4 @@
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
-  .twinkle { animation: none; }
 }

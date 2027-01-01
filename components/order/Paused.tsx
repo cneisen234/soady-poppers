@@ -1,4 +1,5 @@
 import { Button } from "../Button";
+import Cup from "../Cup";
 import Message from "../Message";
 import { Actions } from "../Page";
 
@@ -6,12 +7,11 @@ import { Actions } from "../Page";
 export default function Paused({ message }: { message: string }) {
   return (
     <Message
-      framed
       title="Ordering is paused"
       above={
-        <p aria-hidden="true" className="mb-2 text-5xl">
-          🥤
-        </p>
+        <div className="mx-auto mb-4 w-28">
+          <Cup mix={null} />
+        </div>
       }
     >
       <p className="mt-3 mb-7 text-lg text-ash">{message}</p>

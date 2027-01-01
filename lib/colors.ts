@@ -9,6 +9,6 @@ export const COLORS = {
   bone: "#FBF6EA",
   charcoal: "#2B2630",
   ash: "#5B5560",
-  border: "#EAE0C9",
+  border: "#DDD4BF",
   leafInk: "#256E3A",
 };

@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Bangers, Fredoka, Nunito_Sans, Pacifico, Permanent_Marker } from "next/font/google";
+import { Bangers, Fredoka, Nunito_Sans, Pacifico, Patrick_Hand, Permanent_Marker, Tilt_Neon } from "next/font/google";
 import { connection } from "next/server";
 import Script from "next/script";
 import Footer from "@/components/Footer";
@@ -15,10 +15,13 @@ import "./globals.css";
 const pacifico = Pacifico({ weight: "400", subsets: ["latin"], variable: "--font-pacifico" });
 const fredoka = Fredoka({ subsets: ["latin"], variable: "--font-fredoka" });
 const nunito = Nunito_Sans({ subsets: ["latin"], variable: "--font-nunito" });
+// The neon sign, and the writing on the cups' stickers.
+const neon = Tilt_Neon({ subsets: ["latin"], variable: "--font-neon" });
+const hand = Patrick_Hand({ weight: "400", subsets: ["latin"], variable: "--font-hand" });
 // These two are Big Poppa's.
 const bangers = Bangers({ weight: "400", subsets: ["latin"], variable: "--font-bangers" });
 const marker = Permanent_Marker({ weight: "400", subsets: ["latin"], variable: "--font-marker" });
-const fonts = [pacifico, fredoka, nunito, bangers, marker].map((font) => font.variable).join(" ");
+const fonts = [pacifico, fredoka, nunito, neon, hand, bangers, marker].map((font) => font.variable).join(" ");
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),

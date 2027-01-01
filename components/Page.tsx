@@ -1,16 +1,21 @@
 import type { ReactNode } from "react";
+import type { Wall } from "@/lib/menu";
 
-const GROUNDS = { cream: "", paper: "bg-paper", teal: "on-teal text-bone relative overflow-hidden", glow: "on-teal glow-pink glow-band text-bone relative overflow-hidden", spot: "dots dots-spot" };
-const ROOMS = { wide: "section-room", menu: "section-room pb-10", photos: "section-room pb-6", last: "section-room pt-6", even: "px-4 py-12" };
+const WALLS: Record<Wall, string> = { green: "wall", yellow: "wall wall-yellow", pink: "wall wall-pink", blue: "wall wall-blue", latte: "wall wall-latte" };
+const GROUNDS = { cream: "on-cream", teal: "on-teal text-bone", ...WALLS };
 
-/** One band across the page. `id`: its place on the page, for a link to it. `ground`: what it's on. `room`: the space around what's in it. */
-export function Section({ id, ground = "cream", room = "wide", children }: { id?: string; ground?: keyof typeof GROUNDS; room?: keyof typeof ROOMS; children: ReactNode }) {
+/** One band across the page. `ground`: what it's on. `first`: the page opens with it; every other one starts with the painted edge. `id`: what the bar over the menu jumps to. */
+export function Section({ id, ground, first = false, children }: { id?: string; ground: keyof typeof GROUNDS; first?: boolean; children: ReactNode }) {
   return (
-    <section id={id} className={`${GROUNDS[ground]} ${id ? "scroll-mt-32" : ""}`}>
-      <div className={`relative z-10 container mx-auto ${ROOMS[room]}`}>{children}</div>
+    <section id={id} className={`relative scroll-mt-32 ${GROUNDS[ground]}`}>
+      {!first && <Edge />}
+      <div className={`room container mx-auto ${first ? "room-first" : ""}`}>{children}</div>
     </section>
   );
 }
+
+/** The wall's stripes, where one ground meets the next. */
+export const Edge = () => <i aria-hidden="true" className="edge" />;
 
 /** Buttons side by side. `middle`: in the middle of the page, and on top of each other on a phone. */
 export function Actions({ middle = false, children }: { middle?: boolean; children: ReactNode }) {

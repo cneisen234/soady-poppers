@@ -2,6 +2,7 @@
 
 import type { WeekHours } from "@/lib/dates";
 import { type Build, type BuilderOptions, priceBuild, type Recipe, styleName } from "@/lib/drinks";
+import type { Mix } from "@/lib/mix";
 import { deliveryFeeCents, type DeliveryFees, type FulfillmentMethod } from "@/lib/fulfillment";
 
 /** 100%, in basis points. */
@@ -32,6 +33,8 @@ export type Product = {
   style: "regular" | "sugar-free" | "either" | null;
   /** Set when it can be customized: what it comes with, and the bases it can be made on. */
   custom: { recipe: Recipe; baseIds: string[] } | null;
+  /** What its cup is filled with; null when the shop never said. */
+  mix: Mix | null;
 };
 
 export type Settings = DeliveryFees & {

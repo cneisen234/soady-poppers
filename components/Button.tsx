@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { ComponentProps } from "react";
 
-const LOOKS = { pop: "btn-pop", teal: "btn-teal", line: "btn-line", cream: "btn-cream", locked: "btn-locked", neon: "bp-btn", neonLine: "bp-btn-line", gold: "bp-btn-gold" };
+const LOOKS = { pop: "btn-pop", line: "btn-line", cream: "btn-cream", paper: "btn-paper", locked: "btn-locked", neon: "bp-btn", neonLine: "bp-btn-line" };
 
 type Pressed = Omit<ComponentProps<"button">, "className">;
 type Goes = Omit<ComponentProps<typeof Link>, "className" | "href"> & { href: string };
@@ -9,7 +9,7 @@ type Goes = Omit<ComponentProps<typeof Link>, "className" | "href"> & { href: st
 /** Another website opens beside this one. */
 const beside = (href: string) => href.startsWith("http") && { target: "_blank", rel: "noopener noreferrer" };
 
-/** Every button on the site. With an `href` it goes to a page. `cream`: for the dark bands. `wide`: as wide as what it stands in. */
+/** Every button on the site. With an `href` it goes to a page. `cream`: for the dark bands. `paper`: for the walls. `wide`: as wide as what it stands in. */
 export function Button({ look = "pop", kind = "normal", wide = false, ...rest }: { look?: keyof typeof LOOKS; kind?: "normal" | "small"; wide?: boolean } & (Pressed | Goes)) {
   const className = `${LOOKS[look]}${kind === "small" ? " btn-small" : ""}${wide ? " w-full" : ""}`;
   return "href" in rest ? <Link {...rest} {...beside(rest.href)} className={className} /> : <button type="button" {...rest} className={className} />;

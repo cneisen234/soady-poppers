@@ -1,32 +1,40 @@
 "use client";
 
 import { openState, type WeekHours } from "@/lib/dates";
-import Sparkle from "./Sparkle";
 import { useNow } from "./use-now";
 
-const LOOKS = {
-  hello: { word: "HELLO", greeting: "Come see us", sign: "", big: "text-teal-deep", small: "text-stone" },
-  open: { word: "OPEN", greeting: "", sign: "sign-open", big: "text-pine", small: "text-teal-deep" },
-  closed: { word: "CLOSED", greeting: "", sign: "", big: "text-magenta", small: "text-rose-ink" },
-};
+const Tubes = ({ className }: { className: string }) => (
+  <svg viewBox="0 0 320 212" aria-hidden="true" textAnchor="middle" className={`neon block h-auto w-full overflow-visible ${className}`}>
+    <path className="tube-line" d="M66 24H30Q12 24 12 42V172Q12 190 30 190H58M262 190H290Q308 190 308 172V42Q308 24 290 24H254" />
+    <text className="tube-orange" x="160" y="38" fontSize="38" letterSpacing="2">
+      WE ARE
+    </text>
+    <text className="tube-blue" x="161" y="126" fontSize="94" letterSpacing="3">
+      OPEN
+    </text>
+    <text className="tube-pink" x="160" y="188" fontSize="47">
+      Come in!
+    </text>
+  </svg>
+);
 
-/** The sign on the door, turned by the shop's hours. It only says hello while they aren't known. */
-export default function OpenSign({ hours }: { hours: WeekHours }) {
+const ROOMS = { small: { glass: "px-4 pt-5 pb-3", words: "mt-2.5 text-[0.95rem]" }, large: { glass: "px-7 pt-9 pb-7 md:px-10 md:pt-12 md:pb-9", words: "mt-6 text-xl" } };
+
+/** The neon in the shop's front window, lit while it's open. Dark until the page knows the time. */
+export default function OpenSign({ hours, size }: { hours: WeekHours; size: keyof typeof ROOMS }) {
   const now = useNow();
   const state = now && openState(now, hours);
-  const look = LOOKS[!state ? "hello" : state.open ? "open" : "closed"];
+  const room = ROOMS[size];
   return (
-    <div className="select-none" aria-live="polite">
-      <div aria-hidden="true" className="flex flex-col items-center">
-        <span className="size-3 rounded-full border-2 border-charcoal bg-paper" />
-        <span className="h-4 w-0.5 bg-charcoal" />
-      </div>
-      <div className={`sign ${look.sign} relative px-6 py-3.5 text-center`}>
-        <Sparkle className="-top-2 -left-2 text-sm text-lemon-deep" />
-        <Sparkle className="-right-1 -bottom-2 text-xs text-pink" />
-        <p className={`font-display text-2xl leading-none font-semibold tracking-[0.06em] md:text-3xl ${look.big}`}>{look.word}</p>
-        <p className={`mt-1 font-script text-lg leading-none md:text-xl ${look.small}`}>{state?.greeting ?? look.greeting}</p>
-        {state?.until && <p className="mt-1.5 text-[0.72rem] font-semibold tracking-wide text-stone uppercase">{state.until}</p>}
+    <div className="frame">
+      <div className={`night ${room.glass}`}>
+        <div className="relative">
+          {state?.open && <Tubes className="neon-glow absolute inset-0" />}
+          <Tubes className={state?.open ? "relative" : "neon-off"} />
+        </div>
+        <p className={`min-h-[1.3em] text-center text-balance font-display leading-tight font-semibold text-bone ${room.words}`} aria-live="polite">
+          {state && (state.open ? state.until : ["Closed", state.until].filter(Boolean).join(". "))}
+        </p>
       </div>
     </div>
   );

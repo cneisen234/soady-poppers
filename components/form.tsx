@@ -7,7 +7,7 @@ import { type ComponentProps, createContext, type ReactNode, useContext, useEffe
 import type { Problems } from "@/lib/details";
 import type { Refused } from "@/lib/refuse";
 import { Button, RoundButton, TextButton } from "./Button";
-import { Note } from "./Card";
+import { Note } from "./Board";
 import Icon from "./Icon";
 import { RecaptchaNote } from "./RecaptchaNote";
 

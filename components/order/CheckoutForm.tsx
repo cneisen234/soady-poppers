@@ -9,9 +9,8 @@ import { DELIVERY_STATE, DELIVERY_TOWNS, DELIVERY_ZIPS, FULFILLMENT_LABELS, FULF
 import { formatCents } from "@/lib/money";
 import { computeOrder, discountName, NO_DISCOUNTS, normalizeCode } from "@/lib/pricing";
 import { sendForm } from "@/lib/send";
-import { Badge } from "../Badge";
 import { Button } from "../Button";
-import { Card, Note } from "../Card";
+import { Board, Note } from "../Board";
 import { Choices } from "../Choices";
 import { ChoiceBox, FixedBox, Form, FormFoot, LongBox, Problem, RefreshButton, TextBox, useForm } from "../form";
 import Message from "../Message";
@@ -105,14 +104,10 @@ export default function CheckoutForm({ square }: { square: SquareConfig }) {
       <Message
         titleRef={doneRef}
         title={`Thanks, ${placed.customerName}! 🎉`}
-        above={
-          <div className="mb-4">
-            <Badge dot>Order confirmed</Badge>
-          </div>
-        }
+        above={<p className="eyebrow mb-3">Order confirmed</p>}
       >
         <p className="mt-3 text-ash">Your order is in. {placed.method === "delivery" ? "We’ll get it ready and out for local delivery, and send a confirmation shortly." : "We’ll have it ready for pickup and send a confirmation shortly."}</p>
-        <div className="mt-6 mb-8 inline-block rounded-2xl border-2 border-charcoal bg-paper px-6 py-4">
+        <div className="mt-6 mb-8 inline-block rounded-(--radius-field) border border-border bg-paper px-6 py-4">
           <p className="text-sm text-stone">
             {FULFILLMENT_LABELS[placed.method]} · Order #{placed.orderId}
           </p>
@@ -149,7 +144,8 @@ export default function CheckoutForm({ square }: { square: SquareConfig }) {
   );
 
   return (
-    <div className="container mx-auto max-w-5xl px-4 py-10">
+    <div className="wall wall-pink">
+      <div className="container mx-auto max-w-6xl px-4 pt-10 pb-36">
       <SoldOut />
       {pausedMessage && (
         <Notice
@@ -162,8 +158,8 @@ export default function CheckoutForm({ square }: { square: SquareConfig }) {
           {pausedMessage}
         </Notice>
       )}
-      <Form form={form} className="grid gap-10 lg:grid-cols-2">
-        <fieldset disabled={Boolean(unanswered)} className="min-w-0">
+      <Form form={form} className="grid gap-8 lg:grid-cols-2">
+        <fieldset disabled={Boolean(unanswered)} className="board min-w-0 p-6 md:p-8">
           <div className="mb-6">
             <Title as="h1" look="section">
               Checkout
@@ -211,7 +207,7 @@ export default function CheckoutForm({ square }: { square: SquareConfig }) {
           </div>
         </fieldset>
 
-        <Card className="h-fit min-w-0 p-6">
+        <Board className="h-fit min-w-0 p-6 md:p-8">
           <Title as="h2" look="part">
             Order summary
           </Title>
@@ -255,8 +251,9 @@ export default function CheckoutForm({ square }: { square: SquareConfig }) {
           >
             {unanswered && !form.sending ? "Check my order" : `Pay ${formatCents(totals.totalCents)}`}
           </FormFoot>
-        </Card>
+        </Board>
       </Form>
+      </div>
     </div>
   );
 }

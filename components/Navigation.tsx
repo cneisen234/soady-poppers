@@ -10,6 +10,7 @@ import { Brand } from "./Brand";
 import { Button, RoundButton, TextLink } from "./Button";
 import OpenStatus from "./OpenStatus";
 import { OrderOrCall } from "./OrderBar";
+import { Edge } from "./Page";
 import { useDialog } from "./use-dialog";
 
 const SCROLLED_PX = 10;
@@ -38,19 +39,19 @@ export default function Navigation({ hours, links, canOrder }: { hours: WeekHour
 
   return (
     <>
-      <nav aria-label="Main" className={`sticky top-0 z-50 border-b transition-all ${scrolled ? "glass border-pink/30" : "border-transparent bg-cream"}`}>
+      <nav aria-label="Main" className={`sticky top-0 z-50 border-b transition-all ${scrolled ? "glass border-border" : "border-border bg-paper"}`}>
         <div className="container mx-auto flex h-18 items-center justify-between px-4 py-3">
-          <Link href="/" className="group" onClick={close}>
+          <Link href="/" onClick={close}>
             <Brand inHeader />
           </Link>
 
-          <ul className="hidden items-center gap-1 font-display text-sm font-semibold lg:flex">
+          <ul className="hidden items-center gap-1 font-display text-base font-semibold lg:flex">
             {links.map((l) => (
               <li key={l.href}>
                 <Link
                   href={l.href}
                   aria-current={here(l.href)}
-                  className="relative px-3 py-2 whitespace-nowrap xl:px-4 transition-colors after:absolute after:bottom-0.5 after:left-1/2 after:size-1.5 after:-translate-x-1/2 after:rounded-full hover:opacity-70 aria-[current]:text-magenta-deep aria-[current]:after:bg-magenta"
+                  className="relative px-3 py-2 whitespace-nowrap xl:px-4 transition-colors after:absolute after:bottom-0.5 after:left-1/2 after:size-1.5 after:-translate-x-1/2 after:rounded-full hover:opacity-70 aria-[current]:text-magenta-deep aria-[current]:after:bg-magenta-deep"
                 >
                   {l.label}
                 </Link>
@@ -59,12 +60,11 @@ export default function Navigation({ hours, links, canOrder }: { hours: WeekHour
           </ul>
 
           <div className="hidden items-center gap-4 lg:flex">
-            <div className="flex flex-col items-end text-xs leading-tight font-semibold text-stone">
-              <OpenStatus hours={hours} />
+            <OpenStatus hours={hours}>
               <TextLink look="plain" href={shop.phoneHref}>
                 {shop.phone}
               </TextLink>
-            </div>
+            </OpenStatus>
             {canOrder && (
               <Button kind="small" href="/order">
                 Order Online
@@ -73,7 +73,7 @@ export default function Navigation({ hours, links, canOrder }: { hours: WeekHour
           </div>
 
           <div className="flex items-center gap-2.5 lg:hidden">
-            <OpenStatus short hours={hours} />
+            <OpenStatus hours={hours} />
             <RoundButton look="menu" onClick={() => setIsOpen(!isOpen)} label={isOpen ? "Close menu" : "Open menu"} aria-expanded={isOpen} aria-controls="phone-menu" ref={toggleRef}>
               <span aria-hidden="true" className="flex h-4 w-5 flex-col justify-between *:bg-current">
                 <span className={`${bar} ${isOpen ? "translate-y-1.75 rotate-45" : ""}`} />
@@ -92,7 +92,7 @@ export default function Navigation({ hours, links, canOrder }: { hours: WeekHour
         aria-modal="true"
         aria-label="Menu"
         inert={!isOpen}
-        className={`on-teal glow-pink glow-lemon glow-menu fixed inset-0 z-45 flex flex-col overflow-hidden transition-all duration-300 lg:hidden ${isOpen ? "opacity-100" : "pointer-events-none opacity-0"}`}
+        className={`on-teal fixed inset-0 z-45 flex flex-col overflow-hidden transition-all duration-300 lg:hidden ${isOpen ? "opacity-100" : "pointer-events-none opacity-0"}`}
       >
         <div className="relative z-10 flex-1 overflow-y-auto">
           <ul className="flex min-h-full flex-col justify-center gap-1 px-8 pt-24 pb-10">
@@ -106,7 +106,8 @@ export default function Navigation({ hours, links, canOrder }: { hours: WeekHour
           </ul>
         </div>
         {canOrder && (
-          <div className="relative z-10">
+          <div className="relative z-10 pt-9">
+            <Edge />
             <OrderOrCall onLeave={close} />
           </div>
         )}

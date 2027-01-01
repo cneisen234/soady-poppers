@@ -1,12 +1,11 @@
 import type { Metadata } from "next";
 import { Button } from "@/components/Button";
-import { Card } from "@/components/Card";
 import Icon from "@/components/Icon";
-import OpenStatus from "@/components/OpenStatus";
+import OpenSign from "@/components/OpenSign";
 import { Actions, Section } from "@/components/Page";
-import { PageHead } from "@/components/PageHead";
 import Photo from "@/components/Photo";
-import Title, { Script } from "@/components/Title";
+import Sign from "@/components/Sign";
+import Title from "@/components/Title";
 import { weekRows } from "@/lib/dates";
 import { getSettings } from "@/lib/shop";
 import { shop } from "@/lib/soady-poppers";
@@ -17,102 +16,75 @@ export const metadata: Metadata = {
 };
 
 const INSIDE = [
-  { look: "smallPink", src: "/pre-made-cups.webp", alt: "Grab-and-go cups lined up at Soady Poppers", width: 960, height: 720 },
-  { look: "smallTeal", src: "/popcorn.webp", alt: "Fresh kettle corn in the popper", width: 1536, height: 2048 },
-  { look: "smallPink", src: "/owners.webp", alt: "The Soady Poppers family", width: 2048, height: 1536 },
-] as const;
+  { src: "/pre-made-cups.webp", alt: "Grab-and-go cups lined up at Soady Poppers" },
+  { src: "/popcorn.webp", alt: "Fresh kettle corn in the popper" },
+  { src: "/owners.webp", alt: "The Soady Poppers family" },
+];
 
 export default async function VisitPage() {
   const { hours } = await getSettings();
   return (
     <>
-      <PageHead
-        wash="teal"
-        badge={shop.townShort}
-        title={
-          <>
-            Come <Script>Visit</Script>
-          </>
-        }
-      >
-        <div className="mt-6">
-          <OpenStatus hours={hours} />
-        </div>
-      </PageHead>
-
-      <Section>
-        <div className="grid items-stretch gap-8 lg:grid-cols-2">
-          <Card className="p-7">
-            <p className="eyebrow mb-2">Open hours</p>
-            <Title as="h2" look="callout">
+      <Section ground="green" first>
+        <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-14">
+          <div className="mx-auto w-full max-w-115">
+            <OpenSign hours={hours} size="large" />
+          </div>
+          <div className="board p-6 md:p-10">
+            <Sign as="h1" look="part" color="green" label={shop.name}>
               Hours
-            </Title>
-            <ul className="mt-5 divide-y divide-charcoal">
+            </Sign>
+            <ul className="dotted mt-5 font-display text-lg font-semibold text-pine">
               {weekRows(hours).map((row) => (
-                <li key={row.day} className="flex items-center justify-between py-2.5 font-semibold">
-                  <span className="font-display">{row.day}</span>
-                  <span className={row.hours ? "text-teal-deep" : "text-rose-ink"}>{row.hours ?? "Closed"}</span>
+                <li key={row.day} className="flex items-center justify-between py-2">
+                  <span>{row.day}</span>
+                  <span className={row.hours ? "" : "text-magenta-ink"}>{row.hours ?? "Closed"}</span>
                 </li>
               ))}
             </ul>
-          </Card>
-
-          <div className="flex flex-col gap-6">
-            <Card shade="teal" className="p-7">
-              <p className="eyebrow mb-2">Find us & say hi</p>
-              <Title as="h2" look="callout">
-                Get in touch
-              </Title>
-              <p className="mt-5 text-xs font-bold tracking-wide text-stone uppercase">Find us</p>
-              <p className="font-display text-lg leading-tight font-bold text-magenta-deep">{shop.address}</p>
-              <p className="mb-6 font-semibold">{shop.cityStateZip}</p>
-              <Actions>
-                <Button href={shop.mapsHref}>Get Directions</Button>
-                <Button look="line" href={shop.facebook}>
-                  <Icon name="facebook" size={16} />
-                  Facebook
-                </Button>
-              </Actions>
-            </Card>
-            <div className="photo photo-teal photo-map relative min-h-75 flex-1 overflow-hidden">
-              <iframe src={shop.mapsEmbed} title={`Map to ${shop.name} at ${shop.address}, ${shop.cityStateZip}`} className="absolute inset-0 size-full" loading="lazy" referrerPolicy="no-referrer-when-downgrade" allowFullScreen />
-            </div>
           </div>
         </div>
-        <div className="mt-8 text-center">
-          <Button look="teal" href={shop.mapsHref}>
-            Open in Google Maps
-          </Button>
-        </div>
       </Section>
 
-      <Section room="photos">
-        <div className="mb-8 text-center">
-          <p className="eyebrow mb-2">A peek inside</p>
-          <Title as="h2" look="callout">
-            Come see us
-          </Title>
-        </div>
-        <div className="grid gap-5 sm:grid-cols-3">
-          {INSIDE.map((photo) => (
-            <Photo key={photo.src} {...photo} sizes="(min-width: 640px) 33vw, 92vw" className="aspect-4/3" />
-          ))}
-        </div>
-      </Section>
-
-      <Section room="last">
-        <div className="callout callout-big p-8 text-center md:p-12">
-          <Title as="h2" look="section">
-            See you at the <Script>shop</Script>
-          </Title>
-          <div className="mt-7">
-            <Actions middle>
-              <Button href="/menu">Browse the Menu</Button>
-              <Button look="line" href={shop.mapsHref}>
-                Get Directions
+      <Section ground="yellow">
+        <div className="grid items-stretch gap-10 lg:grid-cols-2 lg:gap-14">
+          <div className="board self-center p-6 md:p-10">
+            <Sign as="h2" look="board" color="orange" label="Find us">
+              {shop.address}
+            </Sign>
+            <p className="mt-5 text-lg font-semibold">{shop.cityStateZip}</p>
+            <p className="mt-1 mb-7 text-lg">
+              <a href={shop.phoneHref} className="tap font-semibold underline underline-offset-4">
+                {shop.phone}
+              </a>
+            </p>
+            <Actions>
+              <Button href={shop.mapsHref}>Get Directions</Button>
+              <Button look="line" href={shop.facebook}>
+                <Icon name="facebook" size={16} />
+                Facebook
               </Button>
             </Actions>
           </div>
+          <div className="frame">
+            <iframe src={shop.mapsEmbed} title={`Map to ${shop.name} at ${shop.address}, ${shop.cityStateZip}`} className="block h-85 w-full lg:h-100" loading="lazy" referrerPolicy="no-referrer-when-downgrade" allowFullScreen />
+          </div>
+        </div>
+      </Section>
+
+      <Section ground="cream">
+        <div className="mb-8">
+          <Title as="h2" look="section">
+            A peek inside
+          </Title>
+        </div>
+        <div className="grid gap-6 sm:grid-cols-3">
+          {INSIDE.map((photo) => (
+            <Photo key={photo.src} {...photo} sizes="(min-width: 640px) 33vw, 92vw" shape="aspect-4/3" />
+          ))}
+        </div>
+        <div className="mt-12 flex justify-center">
+          <Button href="/menu">Browse the Menu</Button>
         </div>
       </Section>
     </>
